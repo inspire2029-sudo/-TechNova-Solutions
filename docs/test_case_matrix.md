@@ -1,7 +1,7 @@
 # Test Case Matrix — TechNova Solutions
 
-تاريخ آخر مراجعة: 7 ديسمبر 2026  
-Commit المختبر: 5fd1ee711f786b480713fe2ae9e205b8f369e745
+تاريخ آخر مراجعة: 8 ديسمبر 2026  
+Commit التنفيذ والأدلة الذي اجتاز CI: `fad3be96ab2e17a806e9aed6c667bb0636c17318`
 
 ## تعريف الحالات
 
@@ -64,18 +64,19 @@ evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ## GitHub Actions
 
-- Push run #40: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448 — SUCCESS.
-- PR run #41: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919989659 — SUCCESS.
-- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16102908847.
-- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16105720789.
+- Push run #44: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025 — SUCCESS.
+- PR run #45: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934634849 — SUCCESS.
+- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220.
+- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245.
 
-## Manual Academic Demonstrations Still Pending
+## Manual Academic Demonstrations and Evidence
 
-| ID | السيناريو | الحالة |
-|---|---|---|
-| MAN-001 | إنشاء حساب موظف عرض مؤقت، إسناد Primary Group، Home 0700، واختبار السماح والمنع | PENDING |
-| MAN-002 | إنشاء ملف اصطناعي في قسم غير صحيح، العثور عليه بـfind، نقله للمكان الصحيح، تعديل group/mode، ومقارنة المحتوى | PENDING |
-| EVD-001 | Screenshots أصلية من نافذة Ubuntu VM | PENDING |
-| DEF-001 | شرح وتنفيذ وتعديل مستقل أثناء المناقشة | تقييم فردي — غير آلي |
+| ID | السيناريو | النتيجة والدليل | الحالة |
+|---|---|---|---|
+| MAN-001 | إنشاء موظف عرض مؤقت، إسناد Primary Group وHome 0700، واختبار السماح والمنع | إنشاء `it_newhire` ونجاح IT access ورفض Finance؛ `07-new-employee-onboarding.png` | PASS — VM screenshot |
+| MAN-001-CLEANUP | حذف حساب العرض المؤقت ومجلده المنزلي | `supplementary/07-employee-cleanup.png` | PASS — VM screenshot |
+| MAN-002 | العثور على ملف اصطناعي في قسم غير صحيح ونقله للمكان الصحيح والتحقق من المحتوى والوجهة | `08-misplaced-file-recovery.png` | PASS — VM screenshot |
+| EVD-001 | Screenshots أصلية من نافذة Ubuntu VM | 8 صور أساسية و3 تكميلية محفوظة في `evidence/screenshots/`؛ الفهرس في `evidence/screenshots/README.md` | PASS — committed evidence |
+| DEF-001 | شرح وتنفيذ وتعديل مستقل أثناء المناقشة | استعداد كل طالب يُقيّم فرديًا ولا يُثبت باختبار آلي | مسؤولية أكاديمية فردية |
 
-الاختبارات الآلية اجتازت؛ البنود اليدوية لا تُعلن PASS قبل تنفيذها وحفظ دليلها.
+اجتازت الاختبارات الآلية والقبول الإداري. كما تم تنفيذ السيناريوهات اليدوية المحددة وحفظ الأدلة الأصلية لها؛ لا توجد صور أو سيناريوهات من هذه القائمة بانتظار التنفيذ.
