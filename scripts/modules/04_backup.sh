@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/common.sh
 source "$SCRIPT_DIR/../lib/common.sh"
 load_config
 require_root
@@ -14,18 +16,14 @@ Usage:
   sudo bash scripts/modules/04_backup.sh list
   sudo bash scripts/modules/04_backup.sh verify ARCHIVE_NAME
   sudo bash scripts/modules/04_backup.sh restore ARCHIVE_NAME
-
-Restore extracts into a new directory below RESTORE_ROOT and never overwrites live company data.
 USAGE
 }
 
 validate_archive_name() {
   local name="$1"
   [[ "$name" == "$(basename -- "$name")" ]] || die "اسم الأرشيف لازم يكون اسم ملف فقط."
-  [[ "$name" =~ ^technova_(it|hr|finance|marketing|all)_[0-9]{8}T[0-9]{6}Z\.tar\.gz$ ]] ||
-    die "اسم الأرشيف مش مطابق للنمط المعتمد."
-  [[ -f "$BACKUP_ROOT/$name" && ! -L "$BACKUP_ROOT/$name" ]] ||
-    die "الأرشيف مش موجود أو مش ملف عادي داخل مجلد النسخ الاحتياطي."
+  [[ "$name" =~ ^technova_(it|hr|finance|marketing|all)_[0-9]{8}T[0-9]{6}Z\.tar\.gz$ ]] || die "اسم الأرشيف مش مطابق للنمط المعتمد."
+  [[ -f "$BACKUP_ROOT/$name" && ! -L "$BACKUP_ROOT/$name" ]] || die "الأرشيف مش موجود أو مش ملف عادي داخل مجلد النسخ الاحتياطي."
 }
 
 verify_archive() {
@@ -34,8 +32,7 @@ verify_archive() {
   archive="$BACKUP_ROOT/$name"
   checksum="$archive.sha256"
   [[ -f "$checksum" && ! -L "$checksum" ]] || die "ملف SHA-256 المصاحب للأرشيف مش موجود."
-  (cd "$BACKUP_ROOT" && sha256sum --check --status "$(basename -- "$checksum")") ||
-    die "فشل التحقق من SHA-256."
+  (cd "$BACKUP_ROOT" && sha256sum --check --status "$(basename -- "$checksum")") || die "فشل التحقق من SHA-256."
   kind="${name#technova_}"
   kind="${kind%%_*}"
 
@@ -55,19 +52,19 @@ verify_archive() {
 }
 
 create_backup() {
-  local requested="${1:-finance}" timestamp name archive
+  local requested="${1:-finance}" timestamp name archive department
   local targets=()
-  if [[ "$requested" == "all" ]]; then
-    targets=("${DEPARTMENTS[@]}")
-  else
-    require_safe_department "$requested"
-    targets=("$requested")
-  fi
+  if [[ "$requested" == "all" ]]; then targets=("${DEPARTMENTS[@]}")
+  else require_safe_department "$requested"; targets=("$requested"); fi
+
   for department in "${targets[@]}"; do
-    [[ -d "$COMPANY_ROOT/$department" ]] || die "مجلد القسم مش موجود: $department"
+    [[ -d "$COMPANY_ROOT/$department" && ! -L "$COMPANY_ROOT/$department" ]] || die "مجلد القسم مش موجود أو غير آمن: $department"
+    unexpected="$(find "$COMPANY_ROOT/$department" -xdev ! -type d ! -type f -print -quit)"
+    [[ -z "$unexpected" ]] || die "فيه عنصر مش ملف عادي أو مجلد داخل بيانات القسم: $unexpected"
   done
 
   install -d -m 0700 -o root -g root -- "$BACKUP_ROOT"
+  [[ ! -L "$BACKUP_ROOT" ]] || die "مجلد النسخ الاحتياطي لا يمكن يكون Symbolic Link."
   timestamp="$(date -u "$BACKUP_TIMESTAMP_FORMAT")"
   name="technova_${requested}_${timestamp}.tar.gz"
   archive="$BACKUP_ROOT/$name"
@@ -92,6 +89,7 @@ restore_backup() {
   local name="$1" stamp destination archive
   verify_archive "$name"
   install -d -m 0700 -o root -g root -- "$RESTORE_ROOT"
+  [[ ! -L "$RESTORE_ROOT" ]] || die "مسار الاستعادة لا يمكن يكون Symbolic Link."
   stamp="$(date -u "$BACKUP_TIMESTAMP_FORMAT")"
   destination="$RESTORE_ROOT/restore-$stamp"
   [[ ! -e "$destination" ]] || die "مجلد الاستعادة موجود بالفعل ومش هانكتب فوقه."
@@ -100,7 +98,7 @@ restore_backup() {
   tar --extract --gzip --file="$archive" --directory="$destination" --no-same-owner --no-same-permissions
   chmod 0700 "$destination"
   log INFO "اتعملت الاستعادة في مجلد منفصل: $destination"
-  log INFO "راجع الملفات قبل أي نقل لبيانات التشغيل."
+  log INFO "راجع المحتويات قبل أي نقل لبيانات التشغيل."
 }
 
 main() {

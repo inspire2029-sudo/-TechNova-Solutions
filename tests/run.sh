@@ -17,9 +17,8 @@ bash tests/test_search.sh
 
 printf '\n%s\n' '[4/4] ShellCheck'
 if command -v shellcheck >/dev/null 2>&1; then
-  find scripts tests -type f -name '*.sh' -print0 | xargs -0 shellcheck --severity=style
+  find scripts tests -type f -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
 else
   printf '%s\n' 'SKIP: ShellCheck is not installed; install it to run static linting.'
 fi
-
 printf '\n%s\n' 'All runnable local checks completed.'

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/common.sh
 source "$SCRIPT_DIR/../lib/common.sh"
 load_config
 require_root
@@ -12,6 +13,7 @@ ensure_group() {
   if getent group "$group" >/dev/null; then log INFO "المجموعة موجودة بالفعل: $group"
   else groupadd -- "$group"; log INFO "تم إنشاء المجموعة: $group"; fi
 }
+
 ensure_user() {
   local username="$1" department="$2"
   local expected_home="$HOME_ROOT/$username" entry current_home current_group current_shell
@@ -34,8 +36,10 @@ ensure_user() {
   chown "$username:$department" "$expected_home"
   chmod 0700 "$expected_home"
 }
+
 for department in "${DEPARTMENTS[@]}"; do ensure_group "$department"; done
 for department in "${DEPARTMENTS[@]}"; do
-  for username in ${DEPARTMENT_USERS[$department]}; do ensure_user "$username" "$department"; done
+  read -r -a department_users <<< "${DEPARTMENT_USERS[$department]}"
+  for username in "${department_users[@]}"; do ensure_user "$username" "$department"; done
 done
 log INFO "اكتملت مراجعة المستخدمين والمجموعات."
