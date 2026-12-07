@@ -228,4 +228,6 @@ pass "backup creation rejects symbolic links in source data"
 
 bash "$PROJECT_ROOT/scripts/technova.sh" monitor >/dev/null
 pass "system monitoring script"
+bash "$PROJECT_ROOT/tests/ubuntu_fault_injection.sh"
+bash "$PROJECT_ROOT/tests/ubuntu_concurrency_acceptance.sh"
 printf 'ACCEPTANCE RESULT: PASS\nEvidence: %s\n' "$evidence_file"

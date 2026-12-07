@@ -197,3 +197,21 @@ scripts/technova.sh بيوفر مدخلًا موحدًا لـsetup والبحث 
 scripts/package.sh بيجهز ZIP من الملفات المتتبعة في آخر Commit باستخدام git archive. قبل الإنشاء بيتأكد إن مفيش تعديلات tracked أو Staged غير محفوظة، وبيتحقق من سلامة ZIP باستخدام Python zipfile، ويرفض استبدال ملف موجود. الاختبار tests/test_package.sh بيراجع وجود ملفات المشروع الأساسية واستبعاد Backups والملفات الحساسة، وبيختبر رفض الكتابة فوق Archive موجود. GitHub Actions بيرفع نفس النسخة كـArtifact باسم technova-solutions-source-archive.
 
 الحزمة دي Source Archive للـCommit؛ مش بتضمّن ملفات Evidence محلية غير متتبعة أو Screenshots من VM غير موجودة داخل Git.
+
+## تحديث تنفيذ واختبارات البحث والتغليف — 7 ديسمبر 2026
+
+أضيفت عمليتا extension وmissing لوحدة البحث. البحث بالامتداد بيستخدم find على الملفات العادية داخل القسم. عملية missing بتتحقق من مسار نسبي داخل القسم، وترفض Absolute Paths وPath Traversal والمكونات اللي بتعدي على Symbolic Links.
+
+اتضاف scripts/package.sh لتجهيز ZIP من Git HEAD فقط، بعد التأكد من نظافة tracked/staged changes. السكريبت بيتحقق من سلامة ZIP، ويرفض استبدال ملف موجود. الاختبار tests/test_package.sh بيختبر محتوى الأرشيف وسياسة الاستبعاد وسلوك no-overwrite. GitHub Actions بيرفع Source ZIP كـArtifact مستقل.
+
+Commit cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93 اجتاز:
+- Push CI run 47817363163.
+- Pull Request CI run 47817369783.
+- Bash syntax وConfiguration وSecurity وSearch وFile Operations وMonitoring وCLI وZIP tests وShellCheck.
+- Ubuntu 26.04.1 Container Acceptance بنتيجة ACCEPTANCE RESULT: PASS.
+
+Artifacts:
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16059375142
+- Ubuntu acceptance log: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
+
+لسه مطلوب اختبار التزامن وFault Injection، وتجربة Ubuntu Server VM كاملة، وEvidence فعلية منها، ومراجعة ورقة التكليف الأصلية وRubric. نجاح CI مش بديل عن أي من دول.

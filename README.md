@@ -155,3 +155,14 @@ bash scripts/package.sh
 ~~~
 
 السكريبت بيتأكد إن مفيش تعديلات tracked غير محفوظة، وبيختبر سلامة ZIP، ومش بيستبدل ملف موجود. GitHub Actions بينتج كمان Artifact باسم technova-solutions-source-archive من آخر Commit ناجح. الحزمة بتحتوي على ملفات المصدر الملتزم بها فقط، ومش بتضمّن Backup Archives أو أسرار أو ملفات تشغيل محلية.
+
+## آخر تحقق مثبت — 7 ديسمبر 2026
+
+Commit cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93 اجتاز Push CI وPR CI، بما يشمل Bash syntax وShellCheck والاختبارات الآمنة واختبار القبول داخل Ubuntu 26.04.1 Container.
+
+- Push checks: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163
+- Pull Request checks: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817369783
+- Source ZIP artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16059375142
+- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
+
+ده اختبار Container وليس Ubuntu Server VM كاملة. اختبار الـVM ومراجعة Rubric الدكتور ما زالوا مطلوبين قبل الاعتماد الأكاديمي النهائي.

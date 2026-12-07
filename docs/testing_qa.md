@@ -148,9 +148,45 @@ GitHub Actions run `47790049149` على Commit `d704503e4146c9ed9c0a8fe4360e02c1
 
 | Test ID | الوصف | Expected Result | Status قبل CI الجديد | Evidence |
 |---|---|---|---|---|
-| TC-SRCH-03 | البحث حسب امتداد محدد | إظهار ملفات القسم المطابقة للامتداد فقط | NOT EXECUTED | tests/test_search.sh |
-| TC-SRCH-04 | التحقق من غياب ملف متوقع | MISSING مع Exit Code 0 عند الغياب، ورفض المسار غير الآمن | NOT EXECUTED | tests/test_search.sh |
-| TC-PKG-01 | إنشاء ZIP من Git HEAD | Archive صالح ويحتوي ملفات المشروع المطلوبة | NOT EXECUTED | tests/test_package.sh |
-| TC-PKG-02 | منع استبدال ZIP موجود واستبعاد Backups | رفض الاستبدال وعدم تضمين Runtime archives | NOT EXECUTED | tests/test_package.sh |
+| TC-SRCH-03 | البحث حسب امتداد محدد | إظهار ملفات القسم المطابقة للامتداد فقط | PASS في CI على Commit cdb831d | tests/test_search.sh, run 47817363163 |
+| TC-SRCH-04 | التحقق من غياب ملف متوقع | MISSING مع Exit Code 0 عند الغياب، ورفض المسار غير الآمن | PASS في CI على Commit cdb831d | tests/test_search.sh, run 47817363163 |
+| TC-PKG-01 | إنشاء ZIP من Git HEAD | Archive صالح ويحتوي ملفات المشروع المطلوبة | PASS في CI على Commit cdb831d | tests/test_package.sh, run 47817363163 |
+| TC-PKG-02 | منع استبدال ZIP موجود واستبعاد Backups | رفض الاستبدال وعدم تضمين Runtime archives | PASS في CI على Commit cdb831d | tests/test_package.sh, run 47817363163 |
 
 بعد تشغيل CI على Commit الإصلاحات، اتحدث الحالات دي حسب الـLogs الفعلية. الـZIP المرفوع في GitHub Actions Artifact هو نسخة مصدرية من Commit محدد، مش بديل عن Evidence الـVM المحلية.
+
+## 9. إعادة التحقق على Commit cdb831d
+
+في 7 ديسمبر 2026، اجتاز Commit cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93 تشغيل Push وPull Request بالكامل:
+
+- Push: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163
+- Pull Request: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817369783
+
+نتائج الاختبارات الآمنة وStatic Analysis:
+- كل ملفات Bash اجتازت bash -n.
+- Configuration وSecurity path checks: PASS.
+- Search بالاسم والامتداد والنص وMissing Path ورفض المسارات غير الآمنة: PASS.
+- File Operations: PASS.
+- System Monitoring: PASS.
+- Unified CLI Help: PASS.
+- ZIP integrity / required files / exclusions / no-overwrite: PASS.
+- ShellCheck --severity=warning: PASS.
+
+نتائج Ubuntu Acceptance داخل Container:
+- تأكيد Ubuntu 26.04.1 LTS.
+- إنشاء/مراجعة الحسابات والمجموعات وHome وShell والعضويات.
+- رفض الحسابات ذات العضويات الإضافية غير المعتمدة.
+- رفض المجموعة ذات العضو الإضافي غير المعتمد.
+- منع الوصول المتبادل غير المصرح بين الأقسام.
+- SetGID وDefault ACL وميراث Group/Mode.
+- Finance Backup وSHA-256 وRestore ومقارنة Bytes.
+- رفض Archive تالف وArchive به Symlink أو Hard Link.
+- رفض إنشاء Backup من مصدر يحتوي Symlink.
+- Monitoring.
+- النتيجة النهائية: ACCEPTANCE RESULT: PASS.
+
+Artifacts الناتجة عن Push run:
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16059375142
+- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
+
+الـArtifacts مؤقتة حتى 6 يناير 2027 وفق إعداد GitHub Actions الحالي. اختبار Ubuntu كان داخل Container، وليس Ubuntu Server VM كاملة. وبالتالي VM وRubric الدكتور واختبارات التزامن وFault Injection تظل منفصلة عن نتيجة CI دي.

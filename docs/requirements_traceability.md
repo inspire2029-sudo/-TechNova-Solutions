@@ -127,3 +127,28 @@
 | PKG-01 | تجهيز ZIP صالح من ملفات المشروع المتتبعة | scripts/package.sh | TC-PKG-01 في tests/test_package.sh | IMPLEMENTED / NOT EXECUTED |
 | PKG-02 | عدم استبدال ZIP موجود وعدم تضمين Backups/Secrets | scripts/package.sh و.gitignore | TC-PKG-02 في tests/test_package.sh | IMPLEMENTED / NOT EXECUTED |
 | PKG-03 | توفير ZIP كـCI Artifact | .github/workflows/ci.yml | Artifact technova-solutions-source-archive | IMPLEMENTED / NOT EXECUTED |
+
+## 7. تحقق فعلي على Commit cdb831d — 7 ديسمبر 2026
+
+Push CI run 47817363163 وPR CI run 47817369783 اجتازا كل الـJobs على Commit cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93.
+
+| المتطلب | نتيجة التنفيذ الفعلية | الحالة |
+|---|---|---|
+| البحث بالاسم والامتداد والنص وMissing Path | اختبارات tests/test_search.sh نجحت، وتم استدعاء extension وmissing من Acceptance | TESTED — CI PASS |
+| رفض Path Traversal وAbsolute Path وSymlink Path | اختبارات البحث الآمنة نجحت | TESTED — CI PASS |
+| ZIP source archive | إنشاء ZIP والتحقق من محتوياته وسلامته نجح | TESTED — CI PASS |
+| عدم استبدال ZIP موجود | اختبار المحاولة الثانية رفض الكتابة فوق الملف | TESTED — CI PASS |
+| عدم تضمين Backups/Secrets أو .git داخل ZIP | اختبار سياسة الاستبعاد نجح | TESTED — CI PASS |
+| Bash Syntax وShellCheck | كل السكريبتات عدت bash -n وShellCheck warning level | TESTED — CI PASS |
+| Ubuntu 26.04.1 administrative acceptance | الحسابات والمجموعات والصلاحيات والعزل وBackup/Restore والاختبارات السلبية نجحت داخل Container | TESTED — CI PASS |
+| Ubuntu Server VM | لم تُشغّل VM فعلية | BLOCKED |
+| مطابقة ورقة الدكتور وRubric | المصدر الأصلي غير متاح | BLOCKED |
+| اختبار سباق متزامن وFault Injection | لم ينفذا في هذا الـCommit | NOT EXECUTED |
+
+روابط الأدلة:
+- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163
+- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817369783
+- ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16059375142
+- Acceptance log: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
+
+النتائج دي تخص Ubuntu 26.04.1 Container. لا يتم تحويل حالة VM أو Rubric إلى PASS بناءً عليها.
