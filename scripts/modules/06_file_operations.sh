@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=../lib/common.sh
 source "$SCRIPT_DIR/../lib/common.sh"
 load_config
-for cmd in mktemp cp mv rm cmp; do require_command "$cmd"; done
+for cmd in mktemp cp mv rm cmp chmod; do require_command "$cmd"; done
 usage() {
   cat <<'USAGE'
 Usage:
@@ -16,13 +17,14 @@ USAGE
 cleanup_workspace() {
   local root="${TMPDIR:-/tmp}"
   if [[ -n "${workspace:-}" && "$workspace" == "$root"/technova-fileops.* && -d "$workspace" && ! -L "$workspace" ]]; then
-    rm -rf -- "$workspace"
+    rm -rf --one-file-system -- "$workspace"
   fi
 }
 run_demo() {
   local root="${TMPDIR:-/tmp}"
+  [[ ! -L "$root" && -d "$root" ]] || die "مساحة الملفات المؤقتة غير آمنة: $root"
   workspace="$(mktemp -d "$root/technova-fileops.XXXXXX")"
-  chmod 0700 "$workspace"
+  chmod 0700 -- "$workspace"
   trap cleanup_workspace EXIT
   local source_file="$workspace/source.txt"
   local copy_file="$workspace/copy.txt"
@@ -30,7 +32,7 @@ run_demo() {
   local renamed_file="$workspace/renamed.txt"
 
   printf 'TechNova file operations test record\n' > "$source_file"
-  [[ -f "$source_file" ]] || die "فشل إنشاء ملف الاختبار."
+  [[ -f "$source_file" && ! -L "$source_file" ]] || die "فشل إنشاء ملف الاختبار."
   log INFO "PASS: إنشاء ملف تجريبي."
   cp -- "$source_file" "$copy_file"
   cmp -s "$source_file" "$copy_file" || die "محتوى النسخة مختلف عن الأصل."
@@ -47,7 +49,7 @@ run_demo() {
   log INFO "اكتمل سيناريو عمليات الملفات، وتم تنظيف مساحة الاختبار تلقائيًا."
 }
 case "${1:-}" in
-  demo) run_demo ;;
+  demo) [[ "$#" -eq 1 ]] || { usage; exit 2; }; run_demo ;;
   -h|--help) usage ;;
   *) usage; exit 2 ;;
 esac

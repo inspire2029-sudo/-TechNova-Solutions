@@ -2,23 +2,29 @@
 set -Eeuo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
-printf '%s\n' '[1/6] Bash syntax validation'
+printf '%s\n' '[1/8] Bash syntax validation'
 while IFS= read -r -d '' script; do
   bash -n "$script"
   printf 'PASS: %s\n' "$script"
 done < <(find scripts tests -type f -name '*.sh' -print0)
-printf '\n%s\n' '[2/6] Configuration tests'
+printf '\n%s\n' '[2/8] Configuration tests'
 bash tests/test_config.sh
-printf '\n%s\n' '[3/6] Search module tests'
+printf '\n%s\n' '[3/8] Security configuration tests'
+bash tests/test_security.sh
+printf '\n%s\n' '[4/8] Search module tests'
 bash tests/test_search.sh
-printf '\n%s\n' '[4/6] File operations tests'
+printf '\n%s\n' '[5/8] File operations tests'
 bash tests/test_file_operations.sh
-printf '\n%s\n' '[5/6] System monitoring tests'
+printf '\n%s\n' '[6/8] System monitoring tests'
 bash tests/test_monitor.sh
-printf '\n%s\n' '[6/6] ShellCheck'
+printf '\n%s\n' '[7/8] Unified CLI smoke test'
+bash tests/test_cli.sh
+printf '\n%s\n' '[8/8] ShellCheck'
 if command -v shellcheck >/dev/null 2>&1; then
   find scripts tests -type f -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
 else
-  printf '%s\n' 'SKIP: ShellCheck is not installed; install it to run static linting.'
+  printf '%s\n' 'BLOCKED: ShellCheck is not installed; the lint stage did not run.'
+  if [[ "${REQUIRE_SHELLCHECK:-0}" == "1" ]]; then exit 2; fi
 fi
-printf '\n%s\n' 'All runnable local checks completed.'
+printf '\n%s\n' 'All runnable safe local checks completed.'
+printf '%s\n' 'NOTE: User/group, permissions, Backup/Restore acceptance must run only in Ubuntu 26.04.1 VM.'

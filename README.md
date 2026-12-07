@@ -1,91 +1,121 @@
 # TechNova Solutions — Linux Systems Administration
 
-مشروع عملي لبناء وإدارة بيئة شركة افتراضية على Linux، بما يشمل الحسابات والمجموعات والملفات والصلاحيات والبحث والنسخ الاحتياطي والاستعادة ومراقبة النظام.
+مشروع لإعداد وإدارة بيئة شركة افتراضية على Ubuntu Server 26.04.1 LTS (AMD64)، مع فصل الأقسام وحسابات الموظفين وإدارة الملفات والصلاحيات والبحث والنسخ الاحتياطي والاستعادة ومراقبة النظام.
 
-## بيئة التشغيل المستهدفة
-
-- Ubuntu Server 26.04.1 LTS — AMD64.
-- Bash 5.x.
-- صلاحيات مسؤول النظام للعمليات الإدارية.
-- أدوات النظام: GNU core utilities وutil-linux وfindutils وgrep وtar وgzip وacl وsha256sum.
-- ShellCheck لمراجعة جودة سكريبتات Bash.
-
-**تنبيه:** شغّل إعدادات النظام داخل Ubuntu VM مخصصة للمشروع فقط. لا تشغّل Setup على Fedora أو جهازك الشخصي.
+> **حدود البيئة مهمة:** جهاز التطوير الأساسي Fedora. ده مش معناه إن Fedora بيئة اختبار للمشروع. أوامر إعداد الحسابات والصلاحيات والنسخ الاحتياطي الإداري لازم تتنفذ داخل Ubuntu Server VM مخصصة فقط. ما تشغّليش `setup.sh` أو اختبار القبول الإداري على Fedora أو على النظام الأساسي.
 
 ## الأقسام والحسابات
 
-| القسم | المجموعة | المستخدمون |
+| القسم | Linux Group | الحسابات |
 |---|---|---|
-| IT | it | haneen, abrar |
-| HR | hr | amina, esraa |
-| Finance | finance | aya, ahmed |
-| Marketing | marketing | adham, yahya |
+| IT | `it` | `haneen`, `abrar` |
+| HR | `hr` | `amina`, `esraa` |
+| Finance | `finance` | `aya`, `ahmed` |
+| Marketing | `marketing` | `adham`, `yahya` |
 
-الحسابات لا تحصل على sudo تلقائيًا، ولا توجد كلمات مرور افتراضية داخل المستودع.
+كل حساب له Home Directory مستقل وPrimary Group للقسم و`/bin/bash`. الحسابات الجديدة بتبدأ بكلمة مرور مقفولة؛ مسؤول النظام بيحدد كلمة مرور مستقلة لكل حساب. السكريبت بيرفض وجود عضويات إضافية غير معتمدة بدل ما يمسحها أو يسيب عضوية إدارية من غير مراجعة.
 
-## المسارات الأساسية
+## المسارات المعتمدة
 
-- ملفات الشركة: /srv/technova
-- النسخ الاحتياطية: /var/backups/technova
-- الاستعادة التجريبية: /var/tmp/technova-restore
-- السجلات: /var/log/technova
+- Company Root: `/srv/technova`
+- Backup Root: `/var/backups/technova`
+- Restore Staging: `/var/tmp/technova-restore`
+- Log Root: `/var/log/technova`
 
-## التشغيل
+## المتطلبات
 
-بعد تثبيت Ubuntu Server 26.04.1 LTS ونسخ المستودع داخل الـVM، ثبّت الحزمة acl، ثم نفّذ:
+- Ubuntu Server 26.04.1 LTS — AMD64 (`x86_64`).
+- Bash 5.x وصلاحيات مسؤول النظام للعمليات الإدارية.
+- أدوات النظام الأساسية، وحزمة `acl` لدعم POSIX ACL.
+- ShellCheck لفحص جودة Bash.
 
-~~~bash
+## التشغيل داخل Ubuntu Server VM فقط
+
+بعد تثبيت Ubuntu Server وتحديث الحزم:
+
+```bash
 sudo apt update
-sudo apt install -y acl shellcheck
-sudo bash scripts/setup.sh
-~~~
+sudo apt install --yes acl shellcheck
+```
 
-أوامر الاستخدام:
+تحقق من البيئة:
 
-~~~bash
-bash scripts/modules/05_search.sh files it inventory
-bash scripts/modules/05_search.sh text finance budget
-bash scripts/modules/06_file_operations.sh demo
-sudo bash scripts/modules/04_backup.sh create finance
-sudo bash scripts/modules/04_backup.sh list
-bash scripts/system_monitor.sh
-~~~
+```bash
+. /etc/os-release
+printf '%s (%s)\n' "$PRETTY_NAME" "$VERSION_ID"
+uname -m
+```
 
-التحقق من نسخة واستعادتها:
+المتوقع `Ubuntu 26.04.1 LTS` و`26.04` و`x86_64`.
 
-~~~bash
-sudo bash scripts/modules/04_backup.sh verify ARCHIVE_NAME
-sudo bash scripts/modules/04_backup.sh restore ARCHIVE_NAME
-~~~
+شغّل مرحلة التهيئة:
 
-الاستعادة بتتم في مجلد جديد داخل /var/tmp/technova-restore، ومش بتكتب فوق ملفات الشركة الأصلية.
+```bash
+sudo bash scripts/technova.sh setup
+```
+
+واجهة التشغيل الموحدة:
+
+```bash
+bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search text finance budget
+bash scripts/technova.sh files demo
+sudo bash scripts/technova.sh backup create finance
+sudo bash scripts/technova.sh backup list
+sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
+sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
+bash scripts/technova.sh monitor
+```
+
+كلمات المرور بتتحدد بشكل منفصل من مسؤول النظام، وممنوع تخزينها في Git:
+
+```bash
+sudo passwd haneen
+sudo passwd abrar
+sudo passwd amina
+sudo passwd esraa
+sudo passwd aya
+sudo passwd ahmed
+sudo passwd adham
+sudo passwd yahya
+```
 
 ## الاختبارات
 
-~~~bash
+الاختبارات الآمنة لا تنشئ مستخدمين أو مجموعات على النظام:
+
+```bash
 bash tests/run.sh
-~~~
+```
 
-اختبار القبول الإداري بيغيّر النظام بإنشاء حسابات ومجموعات ومجلدات ونسخ احتياطية. شغّله فقط داخل VM تجريبية قابلة للاسترجاع:
+لو ShellCheck مش مثبت، الاختبار بيعلن مرحلة الـlint على إنها `BLOCKED` بدل ما يدّعي نجاحها. على Fedora، ممكن تثبيته كأداة مراجعة محلية باستخدام مدير حزم Fedora، أو الاعتماد على CI بعد نجاح تشغيله. وجود ShellCheck لا يحوّل Fedora إلى بيئة قبول للمشروع.
 
-~~~bash
+اختبار القبول الإداري بيغيّر حالة النظام وبيُنشئ حسابات ومجلدات ونسخًا احتياطية. شغّله فقط داخل Ubuntu VM قابلة للاسترجاع:
+
+```bash
 sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
-~~~
+```
 
-## الإعدادات والتوثيق
+## بنية المشروع
 
-- الإعدادات المشتركة: config/company.conf
-- التصميم: docs/project_architecture.md
-- سياسة الصلاحيات: docs/permission_matrix.md
-- دليل التشغيل: docs/operations_runbook.md
-- تتبع المتطلبات: docs/requirements_traceability.md
-- التقرير الهندسي: docs/final_engineering_report.md
-- سيناريو المناقشة: docs/demo_runbook.md
+- `config/company.conf`: الإعدادات الموحدة للأقسام والحسابات والمسارات.
+- `scripts/setup.sh`: تهيئة الحسابات والمجلدات والصلاحيات بالترتيب.
+- `scripts/technova.sh`: واجهة موحدة لتشغيل الوظائف.
+- `scripts/modules/`: وحدات الإدارة المستقلة.
+- `scripts/lib/common.sh`: التحقق المشترك والإعدادات والسجلات.
+- `tests/`: اختبارات إعدادات آمنة واختبار قبول إداري منفصل.
+- `docs/`: التصميم والتشغيل ومصفوفة الصلاحيات والمراجعة الأمنية والاختبارات والتقرير الهندسي.
+- `evidence/`: فهرس أدلة الاختبار الفعلية وروابط GitHub Actions Artifacts.
 
-## التكامل المستمر
+## الأمان وحدود النسخة
 
-ملف .github/workflows/ci.yml بيشغّل Bash syntax، واختبارات الإعدادات والبحث وعمليات الملفات ومراقبة النظام، وShellCheck عند Push أو Pull Request. بيئة CI الحالية منفصلة عن اختبار Ubuntu 26.04.1 الإداري.
+- لا توجد كلمات مرور افتراضية أو أسرار في المستودع.
+- لا يحصل أي موظف على `sudo` تلقائيًا.
+- الحساب الموجود بعضوية إضافية غير متوقعة يوقف Setup ويطلب مراجعة إدارية صريحة.
+- المسارات المطلقة وPath Traversal والـSymlinks في الجذور الحساسة بتترفض.
+- مجلدات الأقسام `root:group` و`2770`، والملفات `0660`، مع Default ACL.
+- النسخ الاحتياطية `root:root`، ومجلدها `0700` وملفاتها `0600`.
+- التحقق من Backup بيشمل SHA-256 ومسارات الأرشيف وأنواع العناصر؛ الـLinks والعناصر الخاصة مرفوضة.
+- Restore بيتم في مجلد منفصل بصلاحيات `0700` للمجلدات و`0600` للملفات، من غير الكتابة فوق بيانات الشركة الأصلية.
 
-## حدود التحقق
-
-اختبارات Bash الآمنة لا تثبت نجاح العمليات الإدارية على Ubuntu. لازم اختبار القبول الفعلي يتم داخل Ubuntu 26.04.1 VM، وتتحفظ نتائجه الحقيقية داخل evidence/ قبل اعتماد التسليم.
+راجع `docs/security_review.md` و`docs/requirements_traceability.md` و`docs/testing_qa.md` لمعرفة اللي اتنفذ واللي لسه محتاج إثباتًا داخل Ubuntu Server VM أو مطابقة مع ورقة الدكتور الأصلية.

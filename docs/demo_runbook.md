@@ -1,25 +1,121 @@
-# سيناريو العرض العملي
+# سيناريو المناقشة العملي — TechNova Solutions
 
-الهدف إن العرض يثبت إن المشروع بيشتغل على Ubuntu، مش مجرد عرض ملفات.
+## قواعد قبل العرض
 
-## ترتيب العرض
+- العرض يتنفذ على Ubuntu Server 26.04.1 LTS AMD64 داخل VM، مش على Fedora Host.
+- خدي Snapshot قبل العرض، واتأكدي إن مفيش بيانات شخصية أو كلمات مرور ظاهرة.
+- كل أمر إداري بيبدأ بـ`sudo`، ويتنفذ من حساب مسؤول Ubuntu. الموظفين نفسهم مش أعضاء في `sudo`.
+- اشرحي الفرق بين النتيجة الفعلية والنتيجة المتوقعة، وما تعرضيش Screenshot تجريبي على إنه من الـVM.
 
-1. اعرض إصدار النظام باستخدام cat /etc/os-release.
-2. اعرض المجموعات باستخدام getent group.
-3. اعرض حساب موظف باستخدام id وgetent passwd.
-4. اعرض هيكل الشركة باستخدام find /srv/technova -maxdepth 3 -print.
-5. اعرض ملكية وصلاحيات الأقسام باستخدام stat وgetfacl.
-6. اختبر مستخدم يدخل مجلده، ثم اختبر رفض مستخدم من قسم تاني الدخول إلى Finance باستخدام runuser.
-7. نفذ بحث بالاسم وبالمحتوى باستخدام وحدة البحث.
-8. نفذ سيناريو Create وCopy وMove وRename وDelete باستخدام وحدة عمليات الملفات التجريبية.
-9. أنشئ Backup لقسم Finance واعرض قائمة الأرشيفات.
-10. نفذ Verify، ثم Restore لمجلد منفصل، وقارن الملف المستعاد بالأصل.
-11. شغّل System Monitoring واشرح مؤشرات CPU والذاكرة والـDisk والعمليات.
+## 1. إثبات بيئة التشغيل
 
-## قواعد العرض
+```bash
+. /etc/os-release
+printf 'OS: %s (%s)\n' "$PRETTY_NAME" "$VERSION_ID"
+printf 'Architecture: '; uname -m
+printf 'Kernel: '; uname -r
+```
 
-- نفّذ كل أمر على الـVM الفعلية.
-- ما تعرضش نتيجة متوقعة على إنها نتيجة حقيقية.
-- خلي ملف الأرشيف والـChecksum جاهزين قبل العرض لو وقت المناقشة محدود، مع توضيح إنهم ناتجين عن تنفيذ فعلي.
-- ما تعرضش كلمات مرور أو بيانات حساسة.
-- احتفظ بخطة بديلة من Snapshot لو حصل خطأ أثناء العرض.
+المتوقع Ubuntu 26.04.1 LTS و`x86_64`. ده بيثبت إننا مش بنعرض نتائج Fedora على إنها Ubuntu.
+
+## 2. مراجعة المستخدمين والمجموعات
+
+```bash
+for group in it hr finance marketing; do getent group "$group"; done
+for user in haneen abrar amina esraa aya ahmed adham yahya; do
+  id "$user"
+  getent passwd "$user"
+done
+```
+
+اشرح إن كل مستخدم ليه Primary Group للقسم، والـHome Directory مستقل، وكلمة المرور بتتحدد بمعرفة مسؤول النظام.
+
+## 3. مراجعة الهيكل والملكية
+
+```bash
+find /srv/technova -maxdepth 3 -type d -printf '%M %u:%g %p\n'
+find /srv/technova -maxdepth 3 -type f -printf '%M %u:%g %p\n'
+stat -c '%U:%G %a %n' /srv/technova /srv/technova/finance
+getfacl /srv/technova/finance
+```
+
+المفروض جذر الشركة `root:root 711`، ومجلد Finance `root:finance 2770`. وضّحي SetGID والـDefault ACL.
+
+## 4. اختبار السماح والمنع
+
+```bash
+sudo runuser -u aya -- test -w /srv/technova/finance
+printf 'Finance write allowed: %s\n' "$?"
+sudo runuser -u adham -- test -x /srv/technova/finance
+printf 'Marketing access to Finance (non-zero is expected): %s\n' "$?"
+sudo runuser -u haneen -- test -x /srv/technova/hr
+printf 'IT access to HR (non-zero is expected): %s\n' "$?"
+```
+
+اشرح إن Exit Code `0` معناه السماح، وExit Code غير صفر معناه الرفض المتوقع.
+
+## 5. عرض البحث وعمليات الملفات
+
+```bash
+bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search files hr .csv
+bash scripts/technova.sh search text finance budget
+bash scripts/technova.sh files demo
+```
+
+اشرحي إن `find` بيحدد الملفات بالاسم أو جزء من الاسم، و`grep --fixed-strings` بيدور على نص حرفي، وسيناريو الملفات بينفذ Create/Copy/Move/Rename/Delete داخل مساحة مؤقتة مستقلة.
+
+## 6. Backup وRestore
+
+```bash
+sudo bash scripts/technova.sh backup create finance
+sudo bash scripts/technova.sh backup list
+```
+
+خدي اسم الأرشيف الفعلي من الناتج، ثم استخدميه بدل `ARCHIVE_NAME`:
+
+```bash
+sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
+sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
+sudo find /var/tmp/technova-restore -maxdepth 5 -printf '%M %u:%g %p\n'
+```
+
+بعد تحديد الملف المستعاد الفعلي، اعملي مقارنة:
+
+```bash
+sudo cmp /srv/technova/finance/reports/q4-budget.csv /var/tmp/technova-restore/RESTORE_DIRECTORY/finance/reports/q4-budget.csv
+printf 'cmp exit code: %s\n' "$?"
+```
+
+لازم نستخدم المسار الحقيقي اللي ظهر من Restore؛ `cmp` بيرجع صفر عند تطابق محتوى الملفين.
+
+## 7. مراقبة النظام
+
+```bash
+bash scripts/technova.sh monitor
+```
+
+اشرحي Uptime وCPU sample وLoad Average والذاكرة والـDisk وأعلى العمليات. القيم بتتقري لحظيًا من النظام.
+
+## 8. الاختبارات وحفظ Evidence
+
+```bash
+bash tests/run.sh
+sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
+```
+
+احتفظي بسجل الاختبار الناتج في `evidence/`، وصوري شاشة إصدار Ubuntu، ونتائج الصلاحيات، والبحث، والنسخ والاستعادة، والمراقبة. راجعي الصور قبل رفعها لإخفاء أي معلومات حساسة.
+
+## 9. أسئلة مناقشة متوقعة
+
+- ليه استخدمنا Groups للأقسام بدل ما ندي صلاحيات لكل مستخدم بشكل منفصل؟ لتسهيل الإدارة وربط الوصول بالوحدة التنظيمية.
+- ليه مجلد القسم `2770`؟ SetGID بيثبت Group Ownership، و`770` بيعزل Other.
+- ليه Home Directory `0700`؟ عشان كل موظف يبقى له وصول خاص لبيانات Home بتاعته.
+- ليه الحسابات مقفولة في البداية؟ عشان مفيش Password افتراضي أو مشترك داخل الكود.
+- ليه Backup Root `0700`؟ لأن الأرشيفات ممكن تحتوي على بيانات مالية.
+- ليه SHA-256؟ عشان نتحقق إن الأرشيف ما اتغيرش مقارنة بالقيمة اللي اتسجلت وقت إنشائه؛ لكنه مش بديل عن حماية ملف الـChecksum نفسه.
+- ليه Restore في مسار منفصل؟ عشان اختبار الاستعادة ما يكتبش فوق بيانات الشركة الأصلية.
+- ليه بنرفض Symlinks داخل مصدر Backup؟ عشان نمنع أرشيف يضم مسارات أو عناصر غير متوقعة.
+- ليه مندمجناش الـPR في `main`؟ عشان مراجعة النسخة النهائية تسبق اعتمادها.
+
+كل نتيجة عملية في المناقشة لازم تكون من الـVM الفعلية، مش من النصوص الموجودة في الدليل.

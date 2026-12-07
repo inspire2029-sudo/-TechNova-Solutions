@@ -2,58 +2,47 @@
 
 ## البحث
 
-وحدة البحث بتقبل اسم القسم ونوع العملية، وبتقصر البحث على مجلد القسم المعتمد.
+واجهة البحث الموحدة بتقصر البحث على القسم المحدد:
 
-البحث عن اسم ملف:
+```bash
+bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search files hr .csv
+bash scripts/technova.sh search text finance budget
+```
 
-~~~bash
-bash scripts/modules/05_search.sh files it inventory
-~~~
+`find` بيبحث في أسماء الملفات، والبحث عن `.csv` مثال على البحث بالامتداد. `grep --recursive --fixed-strings` بيدور على نص حرفي داخل الملفات. عدم وجود نتيجة في بحث الاسم بيرجع Exit Code غير صفري.
 
-البحث عن نص حرفي داخل الملفات:
+## إنشاء Backup
 
-~~~bash
-bash scripts/modules/05_search.sh text finance budget
-~~~
+```bash
+sudo bash scripts/technova.sh backup create finance
+sudo bash scripts/technova.sh backup create all
+sudo bash scripts/technova.sh backup list
+```
 
-استخدام grep مع fixed-strings بيخلي النص المطلوب يتعامل كعبارة حرفية بدل ما يتفسر كتعبير Regular Expression.
+الأرشيف بصيغة `tar.gz`، وبيتم تضمين ACLs وExtended Attributes وNumeric Ownership. مجلد النسخ الاحتياطي `root:root` بوضع `0700`، والأرشيف والـChecksum `0600`.
 
-## النسخ الاحتياطي
+الإنشاء بيتم داخل Workspace مؤقت محمي. بعد اكتمال الضغط والـChecksum وفحص المحتوى، بيتنشر الأرشيف وملف الـChecksum بأسماء نهائية من غير استبدال ملف موجود. أي مجلد قسم فيه Symlink أو عنصر خاص بيرفض إنشاء النسخة.
 
-النسخ الافتراضي لقسم Finance:
+## Verify
 
-~~~bash
-sudo bash scripts/modules/04_backup.sh create finance
-~~~
+```bash
+sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
+```
 
-ممكن تحديد قسم تاني أو عمل نسخة من كل الأقسام باستخدام all.
+التحقق بيشمل:
 
-الأرشيف بيتضغط بصيغة tar.gz، وبيتم تضمين ACLs وExtended Attributes مع Numeric Ownership. مجلد النسخ الاحتياطي صلاحيتُه 0700، وملف الأرشيف وملف SHA-256 صلاحيتهم 0600.
+1. مطابقة اسم الأرشيف للنمط المعتمد.
+2. مقارنة SHA-256 الفعلي بالقيمة المخزنة، والتأكد إن ملف الـChecksum بيشير لنفس اسم الأرشيف.
+3. التأكد إن المسارات داخل الأرشيف تابعة للقسم الصحيح ومفيهاش مسارات مطلقة أو رجوع للخلف.
+4. قبول الملفات العادية والمجلدات فقط؛ Symbolic Links وHard Links والعناصر الخاصة مرفوضة.
 
-## التحقق
+## Restore
 
-الأمر verify بيقارن SHA-256 المحفوظ مع الأرشيف، وبعدها بيقرأ أسماء المحتويات ويتأكد إنها داخل أسماء الأقسام المسموح بيها، ومفيهاش مسارات مطلقة أو محاولات رجوع للخلف.
+```bash
+sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
+```
 
-~~~bash
-sudo bash scripts/modules/04_backup.sh list
-sudo bash scripts/modules/04_backup.sh verify ARCHIVE_NAME
-~~~
+Restore بيعمل مجلد جديد تحت `/var/tmp/technova-restore`، ويمنع استبدال مجلد موجود. الاستعادة لا تستخدم مالكي النظام الأصليين، وبتقفل المجلدات على `0700` والملفات على `0600`. لو العملية فشلت، مجلد الاستعادة الجزئي بيتنضف.
 
-## الاستعادة
-
-الأمر restore بيعمل مجلد جديد بالتاريخ والوقت تحت /var/tmp/technova-restore، وبيستخرج الأرشيف داخله من غير تغيير ملكية الملفات إلى مالكي النظام الأصليين.
-
-~~~bash
-sudo bash scripts/modules/04_backup.sh restore ARCHIVE_NAME
-~~~
-
-الاستعادة هنا اختبار استرجاع معزول، مش إجراء استبدال تلقائي لبيانات الإنتاج. مسؤول النظام يراجع المحتويات قبل اعتماد أي نقل.
-
-## نقاط لازم تتراجع وقت اختبار القبول
-
-1. صلاحية مجلد النسخ 0700.
-2. صلاحية ملف الأرشيف وملف الـChecksum 0600.
-3. نجاح SHA-256.
-4. وجود ملف Finance الأصلي داخل النسخة.
-5. استعادة الملف في مجلد منفصل.
-6. تطابق الملف المستعاد مع الملف الأصلي باستخدام cmp أو sha256sum.
+الهدف اختبار قابلية الاسترجاع، مش استبدال بيانات التشغيل. مسؤول النظام يراجع المحتويات قبل أي نقل لاحق.

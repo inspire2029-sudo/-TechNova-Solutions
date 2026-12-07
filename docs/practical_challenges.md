@@ -1,55 +1,53 @@
-# التحديات العملية المقترحة
+# التحديات العملية — TechNova Solutions
 
-## التحدي 1: العثور على ملف مفقود
+## التحدي 1: العثور على سجل الأصول
 
-السيناريو: فريق IT مش عارف مكان ملف جرد الأصول.
+```bash
+bash scripts/technova.sh search files it inventory
+```
 
-الأمر:
+`find` بيدور داخل IT فقط وبيطبع المسارات المطابقة. لو مفيش نتيجة، الأمر بيرجع Exit Code غير صفر.
 
-~~~bash
-bash scripts/modules/05_search.sh files it inventory
-~~~
+## التحدي 2: البحث عن امتداد CSV
 
-الشرح: find بيدور داخل مجلد IT فقط، وبيطبع المسارات المطابقة. قصر النطاق بيمنع خلط نتائج أقسام مختلفة.
+```bash
+bash scripts/technova.sh search files hr .csv
+```
 
-## التحدي 2: البحث عن عبارة داخل الملفات
+نفس واجهة البحث بتقبل أي جزء من الاسم، والامتداد `.csv` مثال على البحث بامتداد الملف.
 
-السيناريو: مسؤول Finance محتاج يلاقي الملفات اللي بتذكر كلمة budget.
+## التحدي 3: البحث داخل محتوى Finance
 
-~~~bash
-bash scripts/modules/05_search.sh text finance budget
-~~~
+```bash
+bash scripts/technova.sh search text finance budget
+```
 
-الشرح: grep recursive بيفتش جوه ملفات القسم، وfixed-strings بيعتبر الكلمة نصًا حرفيًا.
+`grep --recursive --fixed-strings` بيدور عن كلمة budget كنص حرفي داخل ملفات Finance.
 
-## التحدي 3: منع الوصول لقسم غير مصرح
+## التحدي 4: رفض الوصول لقسم غير مصرح
 
-السيناريو: مستخدم من Marketing يحاول يدخل مجلد Finance.
-
-الاختبار يتنفذ بمستخدم حقيقي على Ubuntu VM:
-
-~~~bash
+```bash
 sudo runuser -u adham -- test -x /srv/technova/finance
 printf 'Exit code: %s\n' "$?"
-~~~
+```
 
-النتيجة المتوقعة Exit Code غير صفر. لازم نراجع النتيجة فعليًا، وما نكتفيش بعرض صلاحيات chmod.
+المتوقع Exit Code غير صفر؛ لأن adham من Marketing ومش عضو في finance. الاختبار لازم يتنفذ على Ubuntu VM بعد التهيئة.
 
-## التحدي 4: استرجاع بيانات Finance
+## التحدي 5: التأكد من سلامة Backup
 
-السيناريو: عايزين نتأكد إن نسخة Finance قابلة للاسترجاع.
+```bash
+sudo bash scripts/technova.sh backup create finance
+sudo bash scripts/technova.sh backup list
+sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
+sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
+```
 
-~~~bash
-sudo bash scripts/modules/04_backup.sh create finance
-sudo bash scripts/modules/04_backup.sh list
-sudo bash scripts/modules/04_backup.sh verify ARCHIVE_NAME
-sudo bash scripts/modules/04_backup.sh restore ARCHIVE_NAME
-~~~
+استخدمي اسم الأرشيف الناتج فعليًا، وبعد Restore قارني الملف المستعاد بالأصل باستخدام `cmp`.
 
-بعد الاستعادة، قارن الملف المستعاد بالأصل باستخدام cmp. الهدف إثبات سلامة البيانات، مش مجرد نجاح أمر tar.
+## التحدي 6: إعادة Setup مع حماية البيانات
 
-## التحدي 5: إعادة تشغيل Setup
+شغّلي Setup للمرة التانية بعد إنشاء ملف اختبار داخل أحد الأقسام ومحتواه معروف. المتوقع إن المحتوى يفضل كما هو. أي حساب موجود بعضوية إضافية غير معتمدة لازم يوقف Setup بدل ما السكريبت يحذف العضوية أو يتجاهلها.
 
-السيناريو: مسؤول النظام شغّل Setup مرة تانية.
+## التحدي 7: أرشيف تالف أو يحتوي على Symlink
 
-النتيجة المتوقعة: المجموعات والحسابات الموجودة ما تتكررش، والملفات التجريبية الموجودة مايتكتبش فوق محتواها. لو فيه تعارض في Home Directory، السكريبت يوقف برسالة واضحة بدل تعديل بيانات غير متوقعة.
+اختبار القبول بيصنع نسخة Backup تالفة وأرشيفًا تجريبيًا يحتوي على Symlink، وبيتأكد إن Verify بيرفضهم. السيناريو ده بيختبر سلامة المدخلات قبل Restore، ومش معناه إن أي أرشيف مجهول المصدر آمن لمجرد إن اسمه صحيح.

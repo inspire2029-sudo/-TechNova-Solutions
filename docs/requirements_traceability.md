@@ -1,35 +1,65 @@
-# تتبع المتطلبات
+# مصفوفة تتبع المتطلبات والامتثال
 
-## مصدر النطاق الحالي
+## 1. مصدر النطاق
 
-الجدول ده مبني على نطاق المشروع اللي اتحدد للفريق: إدارة بيئة TechNova Solutions على Linux، أربعة أقسام، أربعة Groups، وثمانية حسابات، وإدارة ملفات وصلاحيات وبحث ونسخ احتياطي ومراقبة نظام.
+المصفوفة دي مبنية على نص المتطلبات اللي اتوفر أثناء تطوير المستودع. ملف التكليف الأصلي وRubric الدكتور مش موجودين ضمن الملفات اللي اتراجعت؛ بالتالي مفيش ادعاء بمطابقة حرفية لورقة غير متاحة. بعد إرفاقها، لازم نراجعها سطرًا بسطر ونضيف أي بنود خاصة مش موجودة هنا.
 
-ملف التكليف الأصلي وRubric التقييم مش موجودين داخل المستودع وقت إعداد النسخة دي؛ لذلك الجدول ده تتبع للنطاق المتفق عليه، مش شهادة مطابقة نهائية لورقة الدكتور. لازم يتراجع بندًا بندًا بعد إضافة التكليف الأصلي.
+## 2. حالات الامتثال
 
-| المتطلب المعروف | مكان التنفيذ | وسيلة التحقق |
-|---|---|---|
-| Ubuntu Server LTS | docs/operations_runbook.md وcommon.sh | /etc/os-release داخل Ubuntu VM |
-| أربعة أقسام ومجموعات | config/company.conf و01_users_groups.sh | getent group |
-| ثمانية حسابات | config/company.conf و01_users_groups.sh | getent passwd وid |
-| Home Directory منفصل | 01_users_groups.sh | stat -c |
-| مجلدات الشركة والأقسام | 02_directories_files.sh | find تحت /srv/technova |
-| ملفات بيانات تجريبية | 02_directories_files.sh | محتويات ملفات الأقسام |
-| Create/Copy/Move/Rename/Delete | 06_file_operations.sh | tests/test_file_operations.sh |
-| ملكية وصلاحيات | 03_permissions.sh | stat وgetfacl |
-| عزل الأقسام وحماية Finance | 03_permissions.sh وubuntu_acceptance.sh | runuser واختبارات رفض الوصول |
-| البحث باستخدام find وgrep | 05_search.sh | tests/test_search.sh |
-| Backup وRestore | 04_backup.sh | SHA-256 ومقارنة الملف المستعاد |
-| مراقبة النظام | system_monitor.sh | tests/test_monitor.sh ومراجعة المخرجات |
-| التشغيل المتكامل | setup.sh | تشغيل Setup مرتين داخل VM |
-| توثيق وديمو | docs/ وevidence/ | مراجعة الملفات وبروفة عملية |
+- `IMPLEMENTED`: الكود أو المستند المسؤول موجود.
+- `TESTED`: فيه اختبار فعلي موثق للمتطلب في البيئة المحددة.
+- `PARTIAL`: جزء من المتطلب متنفذ أو الاختبار غير مكتمل.
+- `BLOCKED`: محتاج بيئة أو مصدر خارجي مش متاح.
+- `NOT STARTED`: لسه مفيش تنفيذ.
 
-## عناصر تحتاج مطابقة مع ورقة التكليف
+وجود ملف مسؤول عن متطلب مش معناه إن المتطلب اجتاز الاختبار.
 
-- أسماء الملفات المطلوبة حرفيًا لو كانت محددة.
-- أي أوامر أو مفاهيم إلزامية إضافية.
-- صيغة التسليم المطلوبة من الدكتور.
-- عدد Screenshots أو أنواع Evidence المطلوبة.
-- أي Practical Challenges محددة بالنص.
-- شكل الـBackup أو شروط الاحتفاظ المطلوبة لو كانت مختلفة عن التصميم الحالي.
+## 3. مصفوفة المتطلبات
 
-ما نعلّمش أي بند نهائيًا على إنه مطابق قبل مراجعة مصدر التكليف الأصلي.
+| ID | المتطلب | التنفيذ المسؤول | الاختبار/الدليل | الحالة الحالية |
+|---|---|---|---|---|
+| ENV-01 | Ubuntu Server 26.04.1 LTS AMD64 | `common.sh`, `setup.sh` | `TC-ENV-01`, CI Ubuntu Container | PARTIAL — Container نجح؛ VM غير منفذة |
+| ENV-02 | رفض Fedora أو توزيعة مختلفة كبيئة إدارية | `require_ubuntu_target` | `TC-ENV-01` على Ubuntu؛ يلزم negative test على Fedora | IMPLEMENTED / PARTIAL |
+| GIT-01 | العمل على فرع مستقل وحفظ main | Git branch وPR #1 | مراجعة GitHub PR | TESTED — PR Draft غير مدموج |
+| CFG-01 | إعدادات مركزية والتحقق من القيم | `config/company.conf`, `common.sh` | `TC-CFG-01`, `TC-SEC-01..04` | IMPLEMENTED / TESTED في الاختبارات الآمنة |
+| USER-01 | أربع مجموعات بأسمائها المعتمدة | `01_users_groups.sh` | `TC-USER-01` | TESTED داخل Ubuntu Container سابقًا؛ إعادة اختبار التعديلات الجديدة مطلوبة |
+| USER-02 | ثمانية حسابات مع Home وPrimary Group وShell | `01_users_groups.sh` | `TC-USER-02` | TESTED داخل Ubuntu Container سابقًا؛ VM مطلوبة |
+| USER-03 | لا توجد كلمات مرور مشتركة أو افتراضية | `passwd -l` في الإنشاء و`passwd` في Runbook | فحص حالة الحساب وسياسة تعيين كلمة المرور | PARTIAL — التعيين المنفصل موثق؛ كلمات المرور ليست ضمن الكود |
+| USER-04 | عدم منح sudo لموظفي IT أو غيرهم تلقائيًا | `01_users_groups.sh` | `TC-SEC-05` | IMPLEMENTED؛ يلزم CI وVM بعد آخر تعديل |
+| USER-05 | عدم تمرير عضويات إضافية غير معتمدة بصمت | `01_users_groups.sh` | `TC-SEC-05` | IMPLEMENTED؛ اختبار التعارض على حساب موجود يحتاج VM |
+| USER-06 | عدم وجود أعضاء Supplementary غير معتمدين في مجموعات الأقسام | `01_users_groups.sh` | `TC-SEC-06` | IMPLEMENTED؛ تحقق القبول مضاف وينتظر CI/VM |
+| FS-01 | بناء جذر الشركة وأقسامها | `02_directories_files.sh` | `TC-FS-01` | TESTED داخل Ubuntu Container سابقًا؛ إعادة CI مطلوبة |
+| FS-02 | بيانات تجريبية غير شخصية وحماية الملفات الموجودة | `02_directories_files.sh` | `TC-FS-02` | IMPLEMENTED؛ اختبار الحفاظ على ملف موجود مضاف للقبول |
+| FS-04 | إنشاء ملف جديد من غير الكتابة فوق مسار موجود أو Symlink | `02_directories_files.sh` | `TC-FS-04` | IMPLEMENTED باستخدام temp file وHard Link للنشر الذري؛ ينتظر CI/VM |
+| FS-03 | Create/Copy/Move/Rename/Delete | `06_file_operations.sh` | `TC-FS-03` | TESTED في الاختبارات الوظيفية |
+| PERM-01 | Owner/Group/Mode للأقسام | `03_permissions.sh` | `TC-PERM-01` | TESTED داخل Ubuntu Container سابقًا؛ إعادة CI مطلوبة |
+| PERM-02 | SetGID وDefault ACLs | `03_permissions.sh` | `TC-PERM-02` | TESTED داخل Ubuntu Container سابقًا؛ إعادة CI مطلوبة |
+| PERM-03 | عزل الأقسام ومنع الوصول لـFinance | `03_permissions.sh` | `TC-PERM-03` | TESTED داخل Ubuntu Container سابقًا؛ مطلوب توسيع تغطية التقاطعات |
+| PERM-04 | اختبار IT/HR/Finance/Marketing بمستخدمين حقيقيين | `ubuntu_acceptance.sh` | `TC-PERM-03` | PARTIAL — توسعت الاختبارات، إعادة CI وVM مطلوبة |
+| SEC-01 | رفض المسارات المطلقة الخطرة وTraversal | `common.sh` | `TC-SEC-01..02` | TESTED في الاختبارات الآمنة |
+| SEC-02 | رفض Symlink في الجذور ومسارات البيانات | `common.sh`, Modules 02/03/04 | `TC-SEC-03`, `TC-SEC-07` | IMPLEMENTED؛ بعض الحالات محتاجة VM |
+| SEC-03 | فحص chown/chgrp/chmod وعدم اتباع روابط | Module 03 | `TC-SEC-07` | IMPLEMENTED؛ مراجعة Race/TOCTOU موثقة كحد متبقٍ |
+| SEC-04 | رفض الروابط والأنواع الخاصة ومسارات الأرشيف غير الآمنة | `04_backup.sh` | `TC-BKP-03` | IMPLEMENTED؛ اختبارات سلبية محلية على Debian؛ CI/VM pending |
+| BKP-01 | Backup مضغوط بأسماء زمنية | `04_backup.sh` | `TC-BKP-01` | TESTED في مساحة مؤقتة على Debian؛ إعادة Ubuntu CI مطلوبة |
+| BKP-02 | SHA-256 واكتشاف التلف | `04_backup.sh` | `TC-BKP-02` | TESTED في مساحة مؤقتة على Debian؛ إعادة Ubuntu CI مطلوبة |
+| BKP-03 | منع الاستبدال والتحقق من مسارات/أنواع الأرشيف | `04_backup.sh` | `TC-BKP-03` | IMPLEMENTED؛ اختبارات التزامن والـVM مطلوبة |
+| BKP-04 | Restore لمكان منفصل دون الكتابة على الأصل | `04_backup.sh` | `TC-BKP-04` | TESTED في مساحة مؤقتة على Debian؛ إعادة Ubuntu CI مطلوبة |
+| SRCH-01 | البحث عن الاسم والامتداد | `05_search.sh` | `TC-SRCH-01` | TESTED محليًا — البحث بالاسم والامتداد `.csv`؛ إعادة CI مطلوبة |
+| SRCH-02 | البحث عن نص وغياب النتائج | `05_search.sh` | `TC-SRCH-02` | TESTED في الاختبارات الوظيفية |
+| MON-01 | Uptime/CPU/Load/Memory/Disk/Processes | `system_monitor.sh` | `TC-MON-01` | TESTED في الاختبارات الوظيفية |
+| INT-01 | تشغيل Modules الأساسية بالترتيب وإيقاف الفشل | `setup.sh` | `TC-INT-01` | IMPLEMENTED؛ مطلوب إعادة القبول بعد التحديث |
+| INT-02 | واجهة تشغيل موحدة لباقي الوظائف | `scripts/technova.sh` | Smoke tests وUbuntu CI | IMPLEMENTED؛ إعادة CI مطلوبة |
+| QA-01 | Bash syntax وShellCheck | `tests/run.sh`, workflow | `TC-QA-01` | ShellCheck نجح في CI السابق؛ التعديلات الجديدة تنتظر CI |
+| QA-02 | اختبارات وحدات ووظائف وتكامل وأخطاء | `tests/` | جدول `testing_qa.md` | PARTIAL — اختبارات فشل أضيفت، والتغطية لسه تتوسع |
+| DOC-01 | تقرير هندسي كامل بالعامية | `docs/final_engineering_report.md` | مراجعة اتساق المستندات | PARTIAL — النسخة الحالية موسعة وتحتاج تحديث نتائج CI/VM |
+| DOC-02 | دليل تشغيل ومناقشة | `docs/operations_runbook.md`, `demo_runbook.md` | مراجعة الأوامر | PARTIAL — تجربة VM مطلوبة |
+| EVD-01 | أدلة فعلية وعدم تلفيق Screenshots | `evidence/` | GitHub Artifacts وVM logs | PARTIAL — Artifact CI موجود؛ VM evidence غير موجودة |
+| DEL-01 | ZIP كامل وقائمة الملفات | حزمة التسليم | فحص SHA-256 للـZIP | NOT STARTED |
+| RUB-01 | مطابقة Rubric الدكتور بندًا بندًا | هذه المصفوفة | ملف التكليف الأصلي | BLOCKED — الملف غير متاح |
+
+## 4. قيود الاعتماد النهائي
+
+1. اختبار Ubuntu Container لا يثبت إن Ubuntu Server VM الكاملة اتجهزت واتجربت.
+2. Fedora هي جهاز التطوير الأساسي، وليست بيئة قبول لهذا التكليف.
+3. لا يتم إعلان المطابقة الأكاديمية قبل مراجعة ملف التكليف الأصلي وRubric الدكتور.
+4. أي اختبار لم يُنفذ على بيئته المطلوبة يفضل `BLOCKED` أو `PARTIAL`، ولا يتحول إلى `PASS` بسبب وجود سكريبت أو مستند فقط.

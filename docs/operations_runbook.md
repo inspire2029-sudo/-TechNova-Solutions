@@ -1,48 +1,62 @@
-# دليل التشغيل
+# دليل التشغيل — TechNova Solutions
 
-## 1. تجهيز Ubuntu
+## 1. فصل Fedora عن Ubuntu المستهدف
 
-استخدم Ubuntu Server 26.04.1 LTS بنسخة AMD64 داخل Virtual Machine منفصلة. بعد تثبيت النظام وتحديث الحزم، ثبّت الأدوات:
+جهاز التطوير الأساسي Fedora. استخدميه لمراجعة الكود وGit وقراءة النتائج فقط. المشروع بيرفض التشغيل الإداري خارج Ubuntu 26.04 LTS ومعمارية AMD64. ما تشغّليش `sudo bash scripts/setup.sh` ولا `tests/ubuntu_acceptance.sh` على Fedora.
 
-~~~bash
+أنشئي Ubuntu Server 26.04.1 LTS AMD64 في VM مستقلة، ويفضل Server Minimal، مع Snapshot نظيف قبل الاختبار. مواصفات التكليف المقترحة 2 vCPU و4 GB RAM و30 GB Dynamic Disk وNAT.
+
+## 2. تجهيز Ubuntu
+
+داخل الـVM فقط:
+
+```bash
 sudo apt update
-sudo apt install -y acl shellcheck
-~~~
-
-اتأكد من الإصدار والمعمارية:
-
-~~~bash
-cat /etc/os-release
+sudo apt install --yes acl shellcheck
+. /etc/os-release
+printf '%s\n' "$PRETTY_NAME"
 uname -m
-~~~
+```
 
-المتوقع ID=ubuntu وVERSION_ID=26.04 ومعمارية x86_64.
+المتوقع `Ubuntu 26.04.1 LTS` و`x86_64`. أي نتيجة مختلفة توقف اختبار القبول.
 
-## 2. جلب المشروع
+## 3. جلب المستودع
 
-~~~bash
+```bash
 git clone https://github.com/inspire2029-sudo/-TechNova-Solutions.git technova
 cd technova
 git switch feat/technova-implementation
-~~~
+```
 
-## 3. مراجعة الإعدادات
+لو المستودع اتقفل Private، لازم تكون جلسة GitHub المصرح بيها متاحة للـVM. ما تضمّنيش Token أو Password داخل URL أو ملف المشروع.
 
-راجع config/company.conf قبل التنفيذ. المسارات الافتراضية مناسبة لبيئة الـVM. ما تضيفش كلمات مرور أو أسرار للملف.
+## 4. مراجعة الإعدادات
 
-## 4. تشغيل Setup
+راجعي `config/company.conf` قبل التشغيل. الإعدادات الافتراضية هي:
 
-~~~bash
-sudo bash scripts/setup.sh
-~~~
+- `/srv/technova`
+- `/var/backups/technova`
+- `/var/tmp/technova-restore`
+- `/var/log/technova`
+- `/home`
 
-السكريبت بيرفض التشغيل لو النظام مش Ubuntu 26.04 أو لو مش شغال بصلاحيات root. وبيسجل مخرجات Setup في /var/log/technova/setup.log.
+ملف الإعدادات Bash موثوق وبيتم تحميله باستخدام `source`؛ ما تشغليش نسخة معدلة من مصدر غير موثوق.
 
-## 5. تحديد كلمات المرور
+## 5. تشغيل Setup
 
-بعد مراجعة الحسابات، مسؤول النظام يحدد كلمات مرور منفصلة عند الحاجة:
+```bash
+sudo bash scripts/technova.sh setup
+```
 
-~~~bash
+الواجهة بتتحقق من Ubuntu 26.04 وAMD64، وSetup بيحتاج root. التهيئة بتم بالترتيب: Groups/Users، بعدين Directories/Files، بعدين Permissions/ACL. السجل بيتكتب في `/var/log/technova/setup.log`.
+
+لو ظهر تعارض في حساب موجود، Home Directory أو مجموعة إضافية، Setup بيقف برسالة واضحة. ما تعالجيش التعارض بحذف الحساب أو ملفاته. راجعي الحالة يدويًا الأول.
+
+## 6. كلمات مرور الموظفين
+
+الحسابات الجديدة بتكون مقفولة بكلمة مرور لحد ما مسؤول النظام يعيّن كلمة مرور فريدة لكل موظف:
+
+```bash
 sudo passwd haneen
 sudo passwd abrar
 sudo passwd amina
@@ -51,35 +65,48 @@ sudo passwd aya
 sudo passwd ahmed
 sudo passwd adham
 sudo passwd yahya
-~~~
+```
 
-ما تستخدمش كلمة مرور واحدة لكل الحسابات، وما تحفظش كلمات المرور في Git.
+ما تستخدميش كلمة مرور واحدة لكل الحسابات، وما تحفظيش كلمات المرور في Git أو Screenshots.
 
-## 6. تشغيل العمليات
+## 7. تشغيل الوظائف
 
-~~~bash
-bash scripts/modules/05_search.sh files it inventory
-bash scripts/modules/05_search.sh text finance budget
-bash scripts/modules/06_file_operations.sh demo
-sudo bash scripts/modules/04_backup.sh create finance
-sudo bash scripts/modules/04_backup.sh list
-bash scripts/system_monitor.sh
-~~~
+```bash
+bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search text finance budget
+bash scripts/technova.sh files demo
+sudo bash scripts/technova.sh backup create finance
+sudo bash scripts/technova.sh backup list
+bash scripts/technova.sh monitor
+```
 
-## 7. الاختبارات
+## 8. Verify وRestore
 
-~~~bash
+خدي اسم الأرشيف من ناتج أمر الإنشاء، ثم:
+
+```bash
+sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
+sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
+```
+
+الاستعادة بتتم في مجلد جديد تحت `/var/tmp/technova-restore`. الملفات المستعادة بتكون root-only، ومش بتكتب فوق `/srv/technova`.
+
+## 9. الاختبارات
+
+الاختبارات الآمنة:
+
+```bash
 bash tests/run.sh
-~~~
+```
 
-اختبار القبول الإداري مسموح به فقط داخل VM تجريبية قابلة للاسترجاع، لأنه بيضيف حسابات ومجموعات ويغير ملفات نظام:
+اختبار القبول الإداري:
 
-~~~bash
+```bash
 sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
-~~~
+```
 
-الاختبار بيعيد تشغيل Setup مرتين لاختبار إعادة التنفيذ، وبيختبر الملفات الجديدة وميراث المجموعة والصلاحيات، ومنع الوصول لقسم Finance، والنسخ والاستعادة ومقارنة الملف المستعاد.
+الاختبار الإداري بيُنشئ حسابات ومجموعات وبيانات وBackup، فلا يتنفذش إلا داخل VM تجريبية قابلة للاسترجاع. احتفظي بسجل الاختبار الناتج في `evidence/` وبـScreenshots واضحة من نفس الـVM بعد التأكد من عدم ظهور بيانات حساسة.
 
-## 8. تنظيف بيئة التجربة
+## 10. تنظيف بيئة التجربة
 
-مافيش سكريبت إزالة تلقائي في النسخة دي؛ حذف الحسابات أو المجموعات ممكن يمسح بيانات خارج نطاق المشروع. بعد انتهاء المناقشة، ارجع إلى Snapshot نظيف أو احذف الـVM نفسها من برنامج المحاكاة بعد التأكد من عدم وجود بيانات مطلوبة.
+مفيش سكريبت إزالة تلقائي. حذف الحسابات أو المجموعات ممكن يزيل بيانات خارج نطاق المشروع. بعد المناقشة، ارجعي إلى Snapshot نظيف أو احذفي الـVM نفسها بعد مراجعة أي بيانات مطلوب الاحتفاظ بيها.

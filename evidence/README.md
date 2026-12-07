@@ -1,24 +1,31 @@
-# أدلة التنفيذ
+# فهرس أدلة التنفيذ
 
-المجلد ده مخصص للأدلة الحقيقية الناتجة عن تشغيل المشروع على Ubuntu VM.
+كل دليل لازم يوضح المصدر والبيئة والتاريخ والـCommit. ممنوع عرض نتيجة متوقعة على إنها نتيجة فعلية أو اعتبار صورة من Fedora دليلًا على Ubuntu.
 
-احفظ هنا:
-- سجل تشغيل Setup.
-- نتائج اختبار المستخدمين والمجموعات.
-- مخرجات stat وgetfacl.
-- نتائج السماح والمنع باستخدام حسابات الموظفين.
-- نتائج البحث وعمليات الملفات.
-- أسماء النسخ الاحتياطية ونتائج SHA-256.
-- مسار وملفات الاستعادة ومقارنة الملفات.
-- مخرجات مراقبة النظام.
-- Screenshots واضحة للخطوات المهمة.
+## سجل CI سابق
 
-## دليل GitHub Actions
+آخر قبول إداري موثق قبل التعديلات الحالية كان على Ubuntu 26.04.1 Container:
+- Run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149
+- Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149/artifacts/16044504867
+- Commit: d704503e4146c9ed9c0a8fe4360e02c11a34043d
+- النتيجة وقتها: ACCEPTANCE RESULT: PASS
 
-اختبار القبول الإداري بيتنفذ كمان داخل Container مبني على Ubuntu 26.04.1 LTS. سجل التشغيل بيتحفظ كـArtifact باسم:
+ده إثبات لاختبار Container على النسخة السابقة فقط، ومش دليل على التعديلات الأمنية الحالية أو على Ubuntu Server VM.
 
-technova-ubuntu-26.04-acceptance-evidence
+## أدلة Ubuntu Server VM المطلوبة
 
-وده دليل على الاختبار داخل Container، مش بديل عن Screenshots واختبار Ubuntu Server VM المستخدمة في المناقشة.
+بعد تجهيز Ubuntu Server 26.04.1 LTS AMD64 داخل VM مخصصة، احفظي الأدلة الفعلية في:
+- evidence/vm/environment/: /etc/os-release وuname -m ونسخة Bash.
+- evidence/vm/users-groups/: getent وid وبيانات Home.
+- evidence/vm/permissions/: stat وgetfacl ونتائج السماح والمنع.
+- evidence/vm/backup-restore/: اسم الأرشيف ونتيجة SHA-256 وملف cmp.
+- evidence/vm/monitoring/: مخرجات المراقبة.
+- evidence/vm/screenshots/: Screenshots فعلية من Ubuntu Server VM.
 
-ما تحطش صورًا أو Logs تجريبية على إنها تنفيذ حقيقي. ما تخزنش كلمات مرور أو أسرار أو ملفات Backup فعلية داخل Git.
+مفيش أدلة VM فعلية محفوظة حتى الآن. ما تعمليش ملفات شكلية مكان الأدلة وما تنقليش Logs الـContainer على إنها Logs VM.
+
+## سياسة الأدلة
+- ما تخزنيش كلمات مرور أو Tokens أو مفاتيح SSH.
+- ما ترفعيش Backup حقيقي يحتوي على بيانات حساسة إلى Git.
+- كل Log لازم يحتوي على الوقت والبيئة والـCommit قدر الإمكان.
+- الـArtifacts مؤقتة حسب مدة الاحتفاظ في GitHub Actions؛ احتفظي بنسخة منها قبل انتهاء الصلاحية.

@@ -1,76 +1,93 @@
-# خطة ضمان الجودة والاختبارات
+# خطة وضمان الجودة والاختبارات
 
-## أنواع الاختبارات
+## 1. فلسفة الاختبار
 
-| النوع | الهدف | التنفيذ |
-|---|---|---|
-| Bash Syntax | اكتشاف أخطاء تركيب Bash | bash -n |
-| Configuration | مراجعة الأقسام والحسابات والإعدادات | tests/test_config.sh |
-| Search Functional | اختبار البحث والرفض عند القسم غير المعتمد | tests/test_search.sh |
-| File Operations | إنشاء ونسخ ونقل وإعادة تسمية وحذف | tests/test_file_operations.sh |
-| Monitoring | التحقق من عرض مؤشرات النظام الحقيقية | tests/test_monitor.sh |
-| Shell Lint | مراجعة قواعد Shell scripting | ShellCheck |
-| Ubuntu Acceptance | اختبار الحسابات والمجموعات والصلاحيات والنسخ على Ubuntu | tests/ubuntu_acceptance.sh |
-| Manual Review | مراجعة الملفات والنتائج والتوثيق | مراجعة بشرية على الـVM |
+الاختبارات متقسمة حسب مستوى الخطر والبيئة:
 
-## تشغيل الاختبارات الآمنة
+- Safe Local: اختبارات لا تنشئ حسابات ولا تعدل `/etc` أو بيانات الشركة.
+- Static Analysis: `bash -n` وShellCheck.
+- Functional: البحث وعمليات الملفات وقراءة مؤشرات النظام.
+- Ubuntu Administrative Acceptance: إنشاء المستخدمين والمجموعات والملفات وتعديل ACL والنسخ الاحتياطي؛ دي لا تتنفذ إلا داخل Ubuntu Server VM أو Container مخصص للاختبار.
+- Manual VM Review: مراجعة تشغيل النظام والـScreenshots الفعلية.
 
-~~~bash
+## 2. جدول الاختبارات
+
+| Test ID | الوصف | Expected Result | Actual Result الحالي | الحالة | الدليل |
+|---|---|---|---|---|---|
+| TC-CFG-01 | تحميل الإعدادات والأقسام والحسابات | 4 مجموعات و8 حسابات فريدة | الاختبار الآمن نجح على بيئة التطوير المعزولة | PASS | `tests/test_config.sh` |
+| TC-SEC-01 | رفض Company Root يساوي `/` | رفض الإعداد | رُفض الإعداد | PASS | `tests/test_security.sh` |
+| TC-SEC-02 | رفض `..` داخل المسار | رفض الإعداد | رُفض الإعداد | PASS | `tests/test_security.sh` |
+| TC-SEC-03 | رفض المسار عبر Symlink | رفض الإعداد | رُفض الإعداد | PASS | `tests/test_security.sh` |
+| TC-SEC-04 | رفض تداخل Company وBackup Roots | رفض الإعداد | رُفض الإعداد | PASS | `tests/test_security.sh` |
+| TC-USER-01 | إنشاء الأربع Groups | كل مجموعة موجودة مرة واحدة | نُفذ في Ubuntu Container على Commit سابق | PARTIAL — إعادة CI مطلوبة | `ubuntu_acceptance.sh` وArtifact السابق |
+| TC-USER-02 | حسابات Home/Primary Group/Shell | 8 حسابات بالمواصفات | نُفذ في Ubuntu Container على Commit سابق | PARTIAL — إعادة CI وVM مطلوبة | `ubuntu_acceptance.sh` |
+| TC-SEC-05 | عدم وجود مجموعات إضافية/إدارية | المجموعة الوحيدة لكل موظف هي قسمه | أضيف الفحص لآخر نسخة من الاختبار | IN PROGRESS — ينتظر CI | `ubuntu_acceptance.sh` |
+| TC-SEC-06 | عدم وجود أعضاء إضافيين في Groups الأقسام | حقل الأعضاء الإضافيين في كل Group فارغ | أضيف الفحص في Setup وAcceptance | IN PROGRESS — ينتظر CI | `01_users_groups.sh`, `ubuntu_acceptance.sh` |
+| TC-FS-01 | إنشاء هيكل الأقسام | وجود الأقسام الأربعة | نُفذ في Ubuntu Container على Commit سابق | PARTIAL — إعادة CI مطلوبة | `02_directories_files.sh` |
+| TC-FS-02 | إعادة Setup من غير تغيير ملف موجود | المحتوى يفضل مطابقًا | أضيف سيناريو الحفاظ على الملف | IN PROGRESS — ينتظر CI | `ubuntu_acceptance.sh` |
+| TC-FS-03 | Create/Copy/Move/Rename/Delete | كل عملية تنجح ومجلد الاختبار يتنضف | الاختبار الوظيفي نجح | PASS | `tests/test_file_operations.sh` |
+| TC-FS-04 | إنشاء ملف بيانات من غير استبدال مسار موجود | النشر الذري يرفض اسمًا موجودًا ويحافظ على الملف | أضيف temp-file/Hard-Link publish | IN PROGRESS — ينتظر CI/VM | `02_directories_files.sh`, `ubuntu_acceptance.sh` |
+| TC-PERM-01 | Owner/Group/Mode | root:group و2770/0660 | نُفذ في Ubuntu Container على Commit سابق | PARTIAL — إعادة CI مطلوبة | `03_permissions.sh` |
+| TC-PERM-02 | SetGID وDefault ACL | الملف الجديد يرث المجموعة والوضع | نُفذ في Ubuntu Container على Commit سابق | PARTIAL — إعادة CI مطلوبة | `ubuntu_acceptance.sh` |
+| TC-PERM-03 | منع العبور بين الأقسام | مستخدم كل قسم لا يدخل الأقسام الأخرى | توسع اختبار كل التقاطعات في آخر نسخة | IN PROGRESS — ينتظر CI | `ubuntu_acceptance.sh` |
+| TC-SRCH-01 | البحث عن اسم/امتداد | إظهار المطابقات | البحث بالاسم والامتداد `.csv` نجح في الاختبار المحلي | PASS محليًا / CI pending | `tests/test_search.sh` |
+| TC-SRCH-02 | البحث بالنص وعدم وجود نتيجة | نص مطابق أو Exit Code غير صفري عند غياب نتيجة | الاختبار الوظيفي نجح | PASS | `tests/test_search.sh` |
+| TC-BKP-01 | إنشاء Backup Finance | أرشيف gzip غير مستبدل | نجح في مساحة اختبار Debian مؤقتة بعد عزل شرط Ubuntu | PARTIAL — إعادة Ubuntu CI مطلوبة | اختبار التطوير و`04_backup.sh` |
+| TC-BKP-02 | تغيير الأرشيف بعد Checksum | التحقق يرفض النسخة التالفة | رُفضت النسخة المعدلة في اختبار التطوير | PASS في اختبار تطوير غير مستهدف | اختبار التطوير و`04_backup.sh` |
+| TC-BKP-03 | أرشيف يحتوي على Symlink | التحقق يرفضه | رُفض أرشيف Symlink في اختبار التطوير | PASS في اختبار تطوير غير مستهدف | اختبار التطوير و`04_backup.sh` |
+| TC-BKP-04 | Restore معزول ومقارنة | استعادة منفصلة ومطابقة bytes | نجحت المقارنة في اختبار التطوير؛ ونجح Acceptance سابق على Ubuntu Container | PARTIAL — إعادة CI/VM مطلوبة | `04_backup.sh` |
+| TC-MON-01 | مؤشرات النظام | مخرجات حية ومنظمة | الاختبار الوظيفي نجح على بيئة التطوير | PASS | `tests/test_monitor.sh` |
+| TC-INT-02 | واجهة CLI موحدة | Help يشتغل من غير آثار جانبية | اختبار Help نجح محليًا؛ تشغيل الأوامر الفعلية مضاف للقبول | PARTIAL — CI pending | `tests/test_cli.sh`, `ubuntu_acceptance.sh` |
+| TC-QA-01 | Bash Syntax | كل السكريبتات سليمة تركيبيًا | نجح في جولة التطوير؛ CI السابق نجح قبل التعديلات الحالية | PARTIAL — CI جديد مطلوب | `tests/run.sh` |
+| TC-QA-02 | ShellCheck | لا تحذيرات بمستوى warning | لم يتوفر ShellCheck في بيئة التطوير الحالية؛ CI السابق نجح قبل التعديلات الحالية | BLOCKED محليًا / CI pending | GitHub Actions |
+| TC-ENV-01 | Ubuntu Server VM | الإصدار 26.04.1 وAMD64 | لم تُشغّل VM في جلسة التطوير | BLOCKED | مطلوب دليل `evidence/vm/` |
+
+## 3. تنفيذ الاختبارات الآمنة على Fedora
+
+ممكن تشغيل اختبارات الإعدادات والبحث وعمليات الملفات والمراقبة على جهاز التطوير من غير تشغيل Setup الإداري:
+
+```bash
 bash tests/run.sh
-~~~
+```
 
-الاختبارات دي لا تنشئ Users أو Groups على النظام. اختبارات الملفات بتستخدم مجلدات مؤقتة وتزيلها بعد الانتهاء، واختبار المراقبة بيقرأ مؤشرات النظام الحالي.
+لو ShellCheck مش مثبت، المرحلة بتظهر `BLOCKED` مع بقاء الاختبارات الآمنة منفصلة. لتشغيل كل الفحوص في CI، لازم تكون الحزمة متاحة ويُستخدم:
 
-## اختبار القبول الإداري
+```bash
+REQUIRE_SHELLCHECK=1 bash tests/run.sh
+```
 
-اختبار القبول بيغير النظام؛ عشان كده محتاج موافقة صريحة وبيئة Ubuntu مخصصة:
+ما تشغليش `tests/ubuntu_acceptance.sh` على Fedora.
 
-~~~bash
+## 4. اختبار القبول الإداري داخل Ubuntu فقط
+
+```bash
 sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
-~~~
+```
 
-الاختبار بيشغل Setup مرتين، ويتحقق من الحسابات والمجموعات والـHome Directories، ويختبر الكتابة في القسم وميراث المجموعة وصلاحية الملف الجديد، ويختبر منع الوصول إلى Finance، والبحث وعمليات الملفات وFinance Backup وChecksum وRestore ومقارنة الملف المستعاد، ومراقبة النظام.
+الاختبار بيغطي:
 
-## نتائج التنفيذ الفعلية
+- تأكيد Ubuntu 26.04.1 وAMD64.
+- Setup وإعادة تشغيله مع الحفاظ على ملف موجود.
+- مجموعات وأسماء المستخدمين وPrimary/Supplementary Groups وHome وShell.
+- السماح داخل القسم ومنع الوصول للأقسام الأخرى.
+- SetGID وDefault ACL ووضع الملف الجديد.
+- البحث وعمليات الملفات.
+- Backup/Checksum/Restore ومقارنة الملف المستعاد.
+- اكتشاف ملف Backup تالف ورفض Symlink في شجرة المصدر.
+- Monitoring.
 
-في 7 ديسمبر 2026، اكتمل تشغيل GitHub Actions رقم 47789775020 بنجاح على فرع feat/technova-implementation.
+## 5. نتائج موثقة سابقًا
 
-**Job 1 — Bash syntax, functional checks and ShellCheck**
-- فحص تركيب كل ملفات Bash باستخدام bash -n: PASS.
-- فحص إعدادات الشركة والأقسام الأربعة والحسابات الثمانية: PASS.
-- اختبار البحث عن اسم ملف والنص ورفض قسم غير معتمد: PASS.
-- اختبار Create وCopy وMove وRename وDelete وتنظيف مجلد التجربة: PASS.
-- اختبار مخرجات مراقبة CPU والذاكرة والقرص والعمليات: PASS.
-- مراجعة ShellCheck بمستوى warning: PASS.
+GitHub Actions run `47790049149` على Commit `d704503e4146c9ed9c0a8fe4360e02c11a34043d` انتهى بنجاح. الاختبار الإداري كان داخل Ubuntu 26.04.1 Container، وشمل Setup مرتين، والصلاحيات، وعزل Finance، وBackup/Restore والمقارنة. ده دليل حقيقي على النسخة دي، لكنه سابق على التعديلات الأمنية الحالية.
 
-**Job 2 — Ubuntu 26.04 administrative acceptance**
-- تأكيد أن بيئة الاختبار أعلنت Ubuntu 26.04.1 LTS: PASS.
-- إنشاء أربع مجموعات وثمانية حسابات: PASS.
-- تشغيل Setup مرتين من غير تكرار أو إفساد الحالة: PASS.
-- التحقق من Home Directories والـPrimary Groups: PASS.
-- السماح لموظفي القسم بالوصول والكتابة في قسمهم: PASS.
-- التحقق من SetGID وDefault ACL على الملفات الجديدة وصلاحية 0660: PASS.
-- منع مستخدمي الأقسام الأخرى من دخول Finance: PASS.
-- البحث بالاسم والبحث داخل محتوى Finance: PASS.
-- عمليات الملفات التجريبية: PASS.
-- إنشاء نسخة Finance، والتحقق من SHA-256، والاستعادة في مجلد مستقل، ومقارنة الملف المستعاد بالأصل: PASS.
-- تشغيل System Monitoring: PASS.
+روابط:
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149/artifacts/16044504867
 
-سجل الاختبار محفوظ كـGitHub Actions Artifact باسم:
+## 6. سياسة إعلان PASS
 
-technova-ubuntu-26.04-acceptance-evidence
-
-رابط التشغيل:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47789775020
-
-## حدود النتيجة
-
-الاختبار الإداري اتنفذ داخل Container مبني على صورة Ubuntu الرسمية 26.04.1 LTS، وبصلاحيات root معزولة عن جهاز المستخدم. ده اختبار حقيقي على Userspace الخاص بـUbuntu 26.04.1، لكنه مش بديل عن تجربة المشروع على Ubuntu Server VM كاملة بالـISO والـKernel وإعدادات الشبكة الفعلية.
-
-لازم قبل التسليم الأكاديمي:
-- تشغيل نفس اختبار القبول داخل Ubuntu Server VM المخصصة.
-- حفظ Screenshots من البيئة الفعلية.
-- مطابقة كل بند مع ورقة التكليف وRubric الدكتور.
-- تسجيل أي اختلاف أو اختبار إضافي مطلوب.
-
-مايتقالش إن المشروع اجتاز اختبار الـVM أو إنه مطابق لكل بنود الدكتور قبل تنفيذ الخطوات دي.
+- الكود الموجود مش دليل اختبار.
+- اختبار Fedora مش دليل قبول Ubuntu.
+- اختبار Container مش دليل VM.
+- أي Test Case لم يُنفذ يفضل `BLOCKED` أو `NOT EXECUTED`.
+- بعد تغيير كود متعلق باختبار، لازم الاختبار المرتبط يتعاد قبل إعادة اعتماد نتيجته.

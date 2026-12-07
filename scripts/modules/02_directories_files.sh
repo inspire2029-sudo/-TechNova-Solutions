@@ -6,34 +6,52 @@ source "$SCRIPT_DIR/../lib/common.sh"
 load_config
 require_root
 require_ubuntu_target
-require_command install
+for cmd in install chown chmod stat mktemp ln rm; do require_command "$cmd"; done
 
 write_demo_file() {
   local department="$1" relative_path="$2" content="$3"
   local destination="$COMPANY_ROOT/$department/$relative_path"
-  local parent
-  [[ "$relative_path" != /* && "$relative_path" != *".."* ]] || die "مسار ملف تجريبي غير آمن: $relative_path"
+  local parent owner group mode temporary_file
+
+  [[ "$relative_path" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || die "مسار ملف تجريبي غير صالح: $relative_path"
+  case "/$relative_path/" in */../*|*/./*) die "مسار ملف تجريبي غير آمن: $relative_path" ;; esac
   parent="$(dirname -- "$destination")"
-  [[ ! -L "$parent" ]] || die "مجلد البيانات المتوقع عادي لكنه Symbolic Link: $parent"
+  assert_no_symlink_components "$destination"
   install -d -m 2770 -o root -g "$department" -- "$parent"
-  [[ ! -L "$destination" ]] || die "المسار المتوقع ملف عادي لكنه Symbolic Link: $destination"
-  if [[ ! -e "$destination" ]]; then
-    printf '%s\n' "$content" > "$destination"
-    log INFO "اتعمل ملف بيانات تجريبي: $destination"
+
+  if [[ ! -e "$destination" && ! -L "$destination" ]]; then
+    temporary_file="$(umask 0077; mktemp "$parent/.technova-file.XXXXXXXX")"
+    if ! printf '%s\n' "$content" > "$temporary_file"; then
+      rm -f -- "$temporary_file"
+      die "فشل كتابة ملف البيانات المؤقت: $relative_path"
+    fi
+    chown "root:$department" -- "$temporary_file"
+    chmod 0660 -- "$temporary_file"
+    if ! ln -- "$temporary_file" "$destination"; then
+      rm -f -- "$temporary_file"
+      die "المسار $destination ظهر أثناء الإنشاء؛ وقفنا من غير استبدال أي ملف."
+    fi
+    rm -- "$temporary_file"
+    log INFO "اتعمل ملف بيانات تجريبي ونُشر ذريًا من غير استبدال: $destination"
   else
-    [[ -f "$destination" ]] || die "المسار موجود لكنه مش ملف عادي: $destination"
-    log INFO "الملف موجود؛ حفاظًا على البيانات مش هانكتب فوقه: $destination"
+    [[ -f "$destination" && ! -L "$destination" ]] || die "المسار موجود لكنه مش ملفًا عاديًا: $destination"
+    owner="$(stat -c '%U' -- "$destination")"
+    group="$(stat -c '%G' -- "$destination")"
+    mode="$(stat -c '%a' -- "$destination")"
+    [[ "$owner" == "root" && "$group" == "$department" && "$mode" == "660" ]] ||
+      die "الملف الموجود $destination محتاج مراجعة ملكية/صلاحيات؛ مش هنغيره تلقائيًا."
+    log INFO "الملف موجود وبياناته وملكيته وصلاحياته محفوظة: $destination"
   fi
-  chown "root:$department" "$destination"
-  chmod 0660 "$destination"
 }
 
-[[ ! -L "$COMPANY_ROOT" ]] || die "جذر الشركة لا يمكن يكون Symbolic Link."
+assert_no_symlink_components "$COMPANY_ROOT"
 install -d -m 0711 -o root -g root -- "$COMPANY_ROOT"
+chown root:root -- "$COMPANY_ROOT"
+chmod 0711 -- "$COMPANY_ROOT"
 
 for department in "${DEPARTMENTS[@]}"; do
   department_path="$COMPANY_ROOT/$department"
-  [[ ! -L "$department_path" ]] || die "مجلد القسم لا يمكن يكون Symbolic Link: $department_path"
+  assert_no_symlink_components "$department_path"
   install -d -m 2770 -o root -g "$department" -- "$department_path"
 done
 
@@ -75,4 +93,4 @@ write_demo_file marketing analytics/channel-summary.csv "channel,visits,conversi
 Website,4200,168
 Newsletter,1800,126
 Community Event,650,52"
-log INFO "اكتمل إنشاء هيكل الأقسام والبيانات التجريبية من غير استبدال الملفات الموجودة."
+log INFO "اكتمل إنشاء هيكل الأقسام والبيانات التجريبية من غير استبدال أو تبنّي ملفات غير متوقعة."
