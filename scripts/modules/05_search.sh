@@ -22,11 +22,8 @@ validate_relative_path() {
   local -a components=()
   [[ -n "$relative_path" && "$relative_path" != /* && "$relative_path" != *$'\n'* ]] ||
     die "المسار المطلوب لازم يكون Relative Path صالح."
-  case "/$relative_path/" in
-    */../*|*/./*|*//*|*/..|*/.)
-      die "المسار النسبي يحتوي على مكونات غير آمنة: $relative_path"
-      ;;
-  esac
+  [[ "$relative_path" != */ && "$relative_path" != *//* ]] ||
+    die "المسار النسبي يحتوي على Slash زائد أو جزء فارغ: $relative_path"
 
   current="$department_path"
   IFS=/ read -r -a components <<< "$relative_path"
