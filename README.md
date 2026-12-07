@@ -2,7 +2,7 @@
 
 مشروع إدارة بيئة شركة افتراضية على Ubuntu Linux، ضمن تكليف Linux لطلاب IT — المستوى الثاني، جامعة برج العرب التكنولوجية.
 
-> **الحالة الحالية:** التنفيذ والاختبارات التقنية وأدلة العرض المصورة اكتملت واجتازت التحقق المحلي وGitHub Actions. Pull Request رقم 1 ما زال Draft ومفتوحًا للمراجعة، ولم يُدمج في `main`.
+> **الحالة الحالية:** اكتمل تنفيذ المشروع والاختبارات التقنية والتوثيق والأدلة المصورة. يحتوي Pull Request رقم 1 على سجل المراجعة والتغييرات المرتبطة بالمشروع.
 
 ## آخر نسخة تم التحقق منها
 
@@ -12,7 +12,7 @@
 - Kernel في سجل القبول: 7.0.0-48-generic.
 - Ubuntu Acceptance المحلي: ACCEPTANCE RESULT: PASS.
 - Safe local test suite: Exit Code 0.
-- Push CI run #44 وPR CI run #45 على Commit الأدلة: كل الوظائف نجحت.
+- آخر تحقق شامل للفرع بعد مراجعة الاختبارات: Push run #66 وPR run #67 — جميع الوظائف نجحت.
 - Pull Request: https://github.com/inspire2029-sudo/-TechNova-Solutions/pull/1
 
 ## الأقسام والحسابات
@@ -139,15 +139,15 @@ evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ## أدلة GitHub Actions
 
-Push checks — run #44:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025
+Push checks — run #66:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021
 
-Pull Request checks — run #45:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934634849
+Pull Request checks — run #67:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938633826
 
 Artifacts:
-- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220
-- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16113001766
+- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16112227864
 
 ## أدلة الصور العملية
 

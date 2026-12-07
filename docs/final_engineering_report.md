@@ -14,7 +14,7 @@
 - Kernel عند اختبار القبول: 7.0.0-48-generic.
 - Hypervisor: KVM على جهاز تطوير Fedora.
 - Project branch: feat/technova-implementation.
-- Last implementation/evidence commit verified by CI: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
+- Screenshot evidence commit: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
 
 جميع عمليات Setup والاختبارات الإدارية نُفذت داخل Ubuntu VM، وليس على Fedora Host.
 
@@ -82,8 +82,8 @@ evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ### GitHub Actions
 
-- Push run #44: 47934625025 — SUCCESS.
-- PR run #45: 47934634849 — SUCCESS.
+- Push run #66: [47938624021](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021) — SUCCESS.
+- PR run #67: [47938633826](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938633826) — SUCCESS.
 - كلاهما شمل Bash syntax/functional checks/ShellCheck وUbuntu 26.04 administrative acceptance.
 - Source ZIP وAcceptance Evidence تم رفعهما كـArtifacts.
 

@@ -53,8 +53,8 @@ SetGID يثبت Group Ownership للعناصر الجديدة داخل القس�
 الدليل: evidence/ubuntu-acceptance-20261207T204420Z.log.
 
 GitHub Actions:
-- Push run #44 (`47934625025`) — الوظيفتان SUCCESS.
-- PR run #45 (`47934634849`) — الوظيفتان SUCCESS.
+- Push run #66 (`47938624021`) — الوظيفتان SUCCESS.
+- PR run #67 (`47938633826`) — الوظيفتان SUCCESS.
 
 ## 6. المخاطر والقيود المتبقية
 

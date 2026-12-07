@@ -70,10 +70,10 @@
 
 - Local test suite: tests/run.sh، Exit Code 0 بتاريخ 2026-12-07.
 - Ubuntu VM acceptance: evidence/ubuntu-acceptance-20261207T204420Z.log، النتيجة ACCEPTANCE RESULT: PASS.
-- Commit تنفيذ/أدلة اجتاز GitHub Actions: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
-- Push CI: run #44 (`47934625025`) — SUCCESS.
-- PR CI: run #45 (`47934634849`) — SUCCESS.
-- GitHub Actions artifacts: [Source ZIP](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220) و[Ubuntu acceptance evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245).
+- Commit إضافة Screenshots الأصلية: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
+- Push CI: run #66 (`47938624021`) — SUCCESS.
+- PR CI: run #67 (`47938633826`) — SUCCESS.
+- GitHub Actions artifacts: [Source ZIP](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16113001766) و[Ubuntu acceptance evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16112227864).
 
 ## 8. الإغلاق النهائي
 

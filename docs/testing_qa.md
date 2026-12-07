@@ -55,23 +55,23 @@ Evidence: evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ## 5. GitHub Actions
 
-Push run #44:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025
+Push run #66:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021
 
-PR run #45:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934634849
+PR run #67:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938633826
 
 النتيجة في التشغيلين: الوظيفتان التاليتان انتهتا SUCCESS:
 - Bash syntax, functional checks and ShellCheck.
 - Ubuntu 26.04 administrative acceptance.
 
 Artifacts:
-- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220
-- Ubuntu Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16113001766
+- Ubuntu Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16112227864
 
 تنتهي صلاحية Artifacts في 6 يناير 2027 حسب إعداد الاحتفاظ لمدة 30 يومًا.
 
-## 6. الأعمال المتبقية خارج الاختبارات الآلية
+## 6. العروض العملية والمسؤوليات الأكاديمية غير الآلية
 
 | ID | العمل | الحالة |
 |---|---|---|
