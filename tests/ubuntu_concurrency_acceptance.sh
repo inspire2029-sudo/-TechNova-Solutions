@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd -- "$SCRIPT_DIR/.." && pwd)"
 # shellcheck source=../scripts/lib/common.sh
 source "$PROJECT_ROOT/scripts/lib/common.sh"
 load_config
@@ -89,8 +90,7 @@ file_count="$(find "$company_probe" -xdev -type f -print | wc -l)"
   die "ملفات إنشاء مؤقتة متروكة بعد سباق إنشاء الملفات."
 
 while IFS= read -r -d '' file_path; do
-  relative_path="${file_path#"$company_probe"/}"
-  department="${relative_path%%/*}"
+  department="$(stat -c '%G' "$file_path")"
   [[ "$department" =~ ^(it|hr|finance|marketing)$ ]] || die "قسم غير متوقع في ملف ناتج: $file_path"
   [[ "$(stat -c '%U:%G:%a' "$file_path")" == "root:$department:660" ]] ||
     die "ملكية أو صلاحية غير متوقعة بعد سباق الإنشاء: $file_path"
