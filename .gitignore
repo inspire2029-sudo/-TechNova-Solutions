@@ -7,14 +7,14 @@
 id_rsa
 id_ed25519
 
-# Runtime artefacts
-*.log
+# Runtime data and generated backups
+/var/
+backups/
+restore/
 *.tar
 *.tar.gz
 *.tgz
 *.sha256
-backups/
-restore/
 
 # Editor and operating system files
 .DS_Store

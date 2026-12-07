@@ -2,14 +2,14 @@
 
 ## 1. تجهيز Ubuntu
 
-استخدم Ubuntu Server 26.04.1 LTS بنسخة AMD64 داخل Virtual Machine منفصلة. بعد تثبيت النظام وتحديث الحزم، ثبّت ACL وShellCheck:
+استخدم Ubuntu Server 26.04.1 LTS بنسخة AMD64 داخل Virtual Machine منفصلة. بعد تثبيت النظام وتحديث الحزم، ثبّت الأدوات:
 
 ~~~bash
 sudo apt update
 sudo apt install -y acl shellcheck
 ~~~
 
-اتأكد من إصدار النظام:
+اتأكد من الإصدار والمعمارية:
 
 ~~~bash
 cat /etc/os-release
@@ -23,11 +23,6 @@ uname -m
 ~~~bash
 git clone https://github.com/inspire2029-sudo/-TechNova-Solutions.git technova
 cd technova
-~~~
-
-استخدم فرع التنفيذ:
-
-~~~bash
 git switch feat/technova-implementation
 ~~~
 
@@ -65,6 +60,7 @@ sudo passwd yahya
 ~~~bash
 bash scripts/modules/05_search.sh files it inventory
 bash scripts/modules/05_search.sh text finance budget
+bash scripts/modules/06_file_operations.sh demo
 sudo bash scripts/modules/04_backup.sh create finance
 sudo bash scripts/modules/04_backup.sh list
 bash scripts/system_monitor.sh
@@ -81,6 +77,8 @@ bash tests/run.sh
 ~~~bash
 sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 ~~~
+
+الاختبار بيعيد تشغيل Setup مرتين لاختبار إعادة التنفيذ، وبيختبر الملفات الجديدة وميراث المجموعة والصلاحيات، ومنع الوصول لقسم Finance، والنسخ والاستعادة ومقارنة الملف المستعاد.
 
 ## 8. تنظيف بيئة التجربة
 

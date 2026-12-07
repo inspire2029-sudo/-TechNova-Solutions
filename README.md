@@ -1,6 +1,6 @@
 # TechNova Solutions — Linux Systems Administration
 
-مشروع عملي لبناء بيئة شركة افتراضية وإدارتها على Linux، بما يشمل الحسابات والمجموعات والملفات والصلاحيات والبحث والنسخ الاحتياطي ومراقبة النظام.
+مشروع عملي لبناء وإدارة بيئة شركة افتراضية على Linux، بما يشمل الحسابات والمجموعات والملفات والصلاحيات والبحث والنسخ الاحتياطي والاستعادة ومراقبة النظام.
 
 ## بيئة التشغيل المستهدفة
 
@@ -10,7 +10,7 @@
 - أدوات النظام: GNU core utilities وutil-linux وfindutils وgrep وtar وgzip وacl وsha256sum.
 - ShellCheck لمراجعة جودة سكريبتات Bash.
 
-**تنبيه:** شغّل إعدادات النظام داخل Ubuntu VM مخصصة للمشروع فقط. لا تشغّل setup على Fedora أو جهازك الشخصي.
+**تنبيه:** شغّل إعدادات النظام داخل Ubuntu VM مخصصة للمشروع فقط. لا تشغّل Setup على Fedora أو جهازك الشخصي.
 
 ## الأقسام والحسابات
 
@@ -32,18 +32,20 @@
 
 ## التشغيل
 
-بعد تثبيت Ubuntu Server 26.04.1 LTS ونسخ المستودع داخل الـVM، ثبّت الحزمة acl إذا لم تكن موجودة، ثم نفّذ:
+بعد تثبيت Ubuntu Server 26.04.1 LTS ونسخ المستودع داخل الـVM، ثبّت الحزمة acl، ثم نفّذ:
 
 ~~~bash
-chmod +x scripts/*.sh scripts/modules/*.sh tests/*.sh
+sudo apt update
+sudo apt install -y acl shellcheck
 sudo bash scripts/setup.sh
 ~~~
 
-أوامر الاستخدام بعد الإعداد:
+أوامر الاستخدام:
 
 ~~~bash
 bash scripts/modules/05_search.sh files it inventory
 bash scripts/modules/05_search.sh text finance budget
+bash scripts/modules/06_file_operations.sh demo
 sudo bash scripts/modules/04_backup.sh create finance
 sudo bash scripts/modules/04_backup.sh list
 bash scripts/system_monitor.sh
@@ -60,8 +62,6 @@ sudo bash scripts/modules/04_backup.sh restore ARCHIVE_NAME
 
 ## الاختبارات
 
-اختبارات آمنة لا تحتاج صلاحيات root:
-
 ~~~bash
 bash tests/run.sh
 ~~~
@@ -74,22 +74,18 @@ sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 
 ## الإعدادات والتوثيق
 
-الإعدادات المشتركة: config/company.conf
+- الإعدادات المشتركة: config/company.conf
+- التصميم: docs/project_architecture.md
+- سياسة الصلاحيات: docs/permission_matrix.md
+- دليل التشغيل: docs/operations_runbook.md
+- تتبع المتطلبات: docs/requirements_traceability.md
+- التقرير الهندسي: docs/final_engineering_report.md
+- سيناريو المناقشة: docs/demo_runbook.md
 
-التصميم: docs/project_architecture.md
+## التكامل المستمر
 
-سياسة الصلاحيات: docs/permission_matrix.md
-
-دليل التشغيل: docs/operations_runbook.md
-
-تتبع المتطلبات: docs/requirements_traceability.md
-
-التقرير الهندسي: docs/final_engineering_report.md
+ملف .github/workflows/ci.yml بيشغّل Bash syntax، واختبارات الإعدادات والبحث وعمليات الملفات ومراقبة النظام، وShellCheck عند Push أو Pull Request. بيئة CI الحالية منفصلة عن اختبار Ubuntu 26.04.1 الإداري.
 
 ## حدود التحقق
 
 اختبارات Bash الآمنة لا تثبت نجاح العمليات الإدارية على Ubuntu. لازم اختبار القبول الفعلي يتم داخل Ubuntu 26.04.1 VM، وتتحفظ نتائجه الحقيقية داخل evidence/ قبل اعتماد التسليم.
-
-## التكامل المستمر
-
-ملف .github/workflows/ci.yml بيشغّل مراجعة Bash واختبارات الإعداد والبحث عند Push أو Pull Request.

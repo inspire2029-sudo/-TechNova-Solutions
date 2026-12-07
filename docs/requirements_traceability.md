@@ -8,19 +8,19 @@
 
 | المتطلب المعروف | مكان التنفيذ | وسيلة التحقق |
 |---|---|---|
-| Ubuntu Server LTS | docs/operations_runbook.md وشرط التحقق داخل common.sh | /etc/os-release داخل Ubuntu VM |
+| Ubuntu Server LTS | docs/operations_runbook.md وcommon.sh | /etc/os-release داخل Ubuntu VM |
 | أربعة أقسام ومجموعات | config/company.conf و01_users_groups.sh | getent group |
 | ثمانية حسابات | config/company.conf و01_users_groups.sh | getent passwd وid |
 | Home Directory منفصل | 01_users_groups.sh | stat -c |
 | مجلدات الشركة والأقسام | 02_directories_files.sh | find تحت /srv/technova |
 | ملفات بيانات تجريبية | 02_directories_files.sh | محتويات ملفات الأقسام |
-| عمليات الملفات | docs/file_management.md | تنفيذ cp وmv وfind على ملفات تجريبية |
+| Create/Copy/Move/Rename/Delete | 06_file_operations.sh | tests/test_file_operations.sh |
 | ملكية وصلاحيات | 03_permissions.sh | stat وgetfacl |
 | عزل الأقسام وحماية Finance | 03_permissions.sh وubuntu_acceptance.sh | runuser واختبارات رفض الوصول |
 | البحث باستخدام find وgrep | 05_search.sh | tests/test_search.sh |
 | Backup وRestore | 04_backup.sh | SHA-256 ومقارنة الملف المستعاد |
-| مراقبة النظام | system_monitor.sh | تشغيل ومراجعة المخرجات |
-| التشغيل المتكامل | setup.sh | تشغيل Setup داخل VM |
+| مراقبة النظام | system_monitor.sh | tests/test_monitor.sh ومراجعة المخرجات |
+| التشغيل المتكامل | setup.sh | تشغيل Setup مرتين داخل VM |
 | توثيق وديمو | docs/ وevidence/ | مراجعة الملفات وبروفة عملية |
 
 ## عناصر تحتاج مطابقة مع ورقة التكليف
