@@ -166,3 +166,14 @@ Commit cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93 اجتاز Push CI وPR CI، ب�
 - Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
 
 ده اختبار Container وليس Ubuntu Server VM كاملة. اختبار الـVM ومراجعة Rubric الدكتور ما زالوا مطلوبين قبل الاعتماد الأكاديمي النهائي.
+
+## أحدث تحقق هندسي — 7 ديسمبر 2026
+
+آخر Commit مختبر حاليًا: e39055712b9b9be31a97337e69bc914ae01914af.
+
+- [Push CI — SUCCESS](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573)
+- [Pull Request CI — SUCCESS](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818810209)
+- [Source ZIP Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059007224)
+- [Ubuntu Acceptance Evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963)
+
+الاختبار شمل Bash/ShellCheck والوظائف الأساسية والقبول الإداري داخل Ubuntu 26.04.1 Container، ومعاه Fault Injection واختبارات التزامن. لم يتم اختبار Ubuntu Server VM كاملة في هذه المرحلة.

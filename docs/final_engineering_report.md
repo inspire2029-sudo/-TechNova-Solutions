@@ -215,3 +215,18 @@ Artifacts:
 - Ubuntu acceptance log: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
 
 لسه مطلوب اختبار التزامن وFault Injection، وتجربة Ubuntu Server VM كاملة، وEvidence فعلية منها، ومراجعة ورقة التكليف الأصلية وRubric. نجاح CI مش بديل عن أي من دول.
+
+## تحديث اختبارات التزامن وFault Injection — 7 ديسمبر 2026
+
+اتضاف اختبار مستقل لسيناريو فشل Module داخل Setup. الاختبار بيجهز نسخة مؤقتة من سكريبتات المشروع، وبيستبدل أول Module بسكريبت اختبار بيرجع Exit Code 42. النتيجة المثبتة: Setup رجع 42 وما شغلش Module الثانية. مساحة الاختبار كلها مؤقتة واتنظفت بعده.
+
+اتضاف كمان اختبارين للتزامن:
+- Backup متزامن مرتين بنفس Timestamp ثابت: نسخة واحدة فقط اتنشرت، وSHA-256 نجح، ومفيش ملفات مؤقتة متروكة.
+- إنشاء ملفات الأقسام من عمليتين بالتوازي: بعد إعادة التحقق، الملفات الثمانية كانت كاملة وبملكية root ومجموعة القسم وMode 0660، من غير Symlinks أو Temporary Files.
+
+Commit e39055712b9b9be31a97337e69bc914ae01914af اجتاز Push CI run 47818800573 وPR CI run 47818810209. اختبارات Bash syntax وShellCheck والاختبارات الوظيفية وUbuntu Container Acceptance كلها انتهت بنجاح. Acceptance سجلت PASS صريحًا لاختبارات Fail-Fast والتزامن.
+
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059007224
+- Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963
+
+ما زال اختبار Ubuntu Server VM الكاملة ومراجعة Rubric الدكتور مطلوبين؛ لم يتم ادعاء تنفيذهما.

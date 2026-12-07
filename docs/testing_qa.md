@@ -190,3 +190,46 @@ Artifacts الناتجة عن Push run:
 - Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
 
 الـArtifacts مؤقتة حتى 6 يناير 2027 وفق إعداد GitHub Actions الحالي. اختبار Ubuntu كان داخل Container، وليس Ubuntu Server VM كاملة. وبالتالي VM وRubric الدكتور واختبارات التزامن وFault Injection تظل منفصلة عن نتيجة CI دي.
+
+## 10. إعادة التحقق الموسعة على Commit e390557
+
+في 7 ديسمبر 2026، اجتاز Commit e39055712b9b9be31a97337e69bc914ae01914af تشغيل Push وتشغيل Pull Request بالكامل:
+
+- Push: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573
+- Pull Request: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818810209
+
+### اختبارات Bash وShellCheck
+
+- Bash syntax لجميع ملفات scripts وtests: PASS.
+- Security configuration checks: PASS.
+- Search بالاسم والامتداد والنص وMissing Path: PASS.
+- File Operations: PASS.
+- Monitoring: PASS.
+- CLI help: PASS.
+- ZIP integrity والمحتويات والاستبعاد ورفض الكتابة فوق ملف موجود: PASS.
+- ShellCheck warning level: PASS.
+
+### اختبارات Ubuntu Acceptance داخل Container
+
+- إعداد الشركة وإنشاء الحسابات والمجموعات: PASS.
+- Idempotency وحماية المحتوى الموجود عند إعادة Setup: PASS.
+- Primary/Supplementary Groups وHome والـShell: PASS.
+- منع sudo/wheel/adm وحالات التعارض: PASS.
+- عزل الأقسام الأربعة: PASS.
+- SetGID وDefault ACL: PASS.
+- Finance Backup/Checksum/Restore/cmp: PASS.
+- رفض Archive تالف أو يحتوي Symlink/Hard Link: PASS.
+- رفض إنشاء Backup من Source يحتوي Symlink: PASS.
+- System Monitoring: PASS.
+- Fault Injection: فشل Module رجّع Exit Code 42، والـModule التالية لم تعمل: PASS.
+- Concurrent Backup: Archive واحدة فقط اتنشرت، وChecksum نجح، ومفيش Temporary Files متروكة: PASS.
+- Concurrent File Creation: الملفات الثمانية اكتملت، والملكية والصلاحيات صحيحة: PASS.
+
+النتيجة النهائية في Ubuntu Acceptance: ACCEPTANCE RESULT: PASS.
+
+### Artifacts الفعلية
+
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059007224
+- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963
+
+الـArtifacts دي مؤقتة وتنتهي في 6 يناير 2027 حسب إعداد GitHub Actions الحالي. الاختبار تم داخل Ubuntu 26.04.1 Container، مش Ubuntu Server VM كاملة.

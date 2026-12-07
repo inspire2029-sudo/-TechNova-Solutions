@@ -152,3 +152,20 @@ Push CI run 47817363163 وPR CI run 47817369783 اجتازا كل الـJobs ع�
 - Acceptance log: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
 
 النتائج دي تخص Ubuntu 26.04.1 Container. لا يتم تحويل حالة VM أو Rubric إلى PASS بناءً عليها.
+
+## 8. اختبار التزامن وFail-Fast — Commit e390557
+
+في 7 ديسمبر 2026، اجتاز Commit e39055712b9b9be31a97337e69bc914ae01914af:
+
+| Test ID | المتطلب | الاختبار | النتيجة |
+|---|---|---|---|
+| INT-FAIL-001 | وقف التكامل عند فشل Module | استبدال أول Module بنسخة اختبار ترجع 42، ثم التحقق أن Setup لا يشغل Module التالية | PASS — Ubuntu Container |
+| RACE-001 | منع استبدال Archive عند التزامن | تشغيل عمليتي Finance Backup بنفس Timestamp ثابت والتحقق من وجود نسخة واحدة سليمة وChecksum صحيح | PASS — Ubuntu Container |
+| RACE-002 | سلامة إنشاء بيانات الأقسام بالتوازي | تشغيل Module إنشاء الملفات مرتين في نفس الوقت ثم فحص عدد الملفات والمحتوى والملكية وMode | PASS — Ubuntu Container |
+
+الأدلة:
+- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573
+- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818810209
+- Acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963
+
+لسه Ubuntu Server VM الكاملة ومراجعة Rubric الدكتور هما العنصرين المعطلين للاعتماد الأكاديمي النهائي.

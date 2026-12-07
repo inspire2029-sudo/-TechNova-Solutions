@@ -2,7 +2,7 @@
 # Test Case Matrix — TechNova Solutions
 
 تاريخ المراجعة: 7 ديسمبر 2026  
-Commit المختبر: cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93
+Commit المختبر: e39055712b9b9be31a97337e69bc914ae01914af
 
 ## مرجع الحالات
 
@@ -61,17 +61,17 @@ Commit المختبر: cdb831d8ca63bc0194c8f8b5b99e3ad61fbfed93
 
 | Test ID | الوصف | Expected Result | Actual Result | Status | Evidence |
 |---|---|---|---|---|---|
-| RACE-001 | تشغيل Backup متزامن مرتين بنفس timestamp | نسخة واحدة فقط تُنشر، والتانية ترفض من غير تلف | لم ينفذ بعد | NOT EXECUTED | يحتاج إضافة Acceptance |
-| RACE-002 | تشغيل إنشاء ملف بيانات متزامن | ملف نهائي واحد كامل، لا overwrite | لم ينفذ بعد | NOT EXECUTED | يحتاج إضافة Acceptance |
-| INT-FAIL-001 | Fault Injection لوحدة Setup أساسية | Setup يرجع non-zero ولا يشغل الوحدة التالية | لم ينفذ بعد | NOT EXECUTED | يحتاج إضافة اختبار |
+| RACE-001 | تشغيل Backup متزامن مرتين بنفس timestamp | نسخة واحدة فقط تُنشر، والتانية ترفض من غير تلف | نسخة واحدة اتنشرت واجتازت Checksum، ولم تتبق ملفات مؤقتة | PASS — Ubuntu Container | Run 47818800573 |
+| RACE-002 | تشغيل إنشاء ملف بيانات متزامن | ملف نهائي كامل، لا overwrite أو ملفات مؤقتة | 8 ملفات اكتملت بملكية وصلاحيات معتمدة | PASS — Ubuntu Container | Run 47818800573 |
+| INT-FAIL-001 | Fault Injection لوحدة Setup أساسية | Setup يرجع non-zero ولا يشغل الوحدة التالية | Exit Code 42 والوحدة التالية لم تعمل | PASS — Ubuntu Container | Run 47818800573 |
 | VM-001 | Ubuntu Server 26.04.1 VM كاملة | نجاح Acceptance على VM مثبتة | لم تنشأ/تختبر في هذه الجلسة | BLOCKED | يتطلب VM فعلية |
 | RUBRIC-001 | مراجعة ورقة التكليف الأصلية وRubric | تتبع كل بند حرفيًا | الملف الأصلي غير متاح | BLOCKED | يلزم ملف الدكتور |
 
 ## CI Runs
 
-- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163
-- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817369783
-- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16059375142
-- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47817363163/artifacts/16057897966
+- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573
+- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818810209
+- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059007224
+- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963
 
 **Important:** Container PASS لا يتحول إلى VM PASS. ولا يتحول Test إلى PASS بمجرد وجود سكريبت.
