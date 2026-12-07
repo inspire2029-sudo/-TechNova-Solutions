@@ -7,12 +7,14 @@ load_config
 require_root
 require_ubuntu_target
 [[ "${TECHNOVA_ALLOW_SYSTEM_TESTS:-}" == "YES" ]] || die "الاختبار ده بيغيّر النظام. استخدمه فقط داخل VM تجريبية قابلة للاسترجاع وبعد ضبط TECHNOVA_ALLOW_SYSTEM_TESTS=YES."
-for cmd in runuser stat getent id find tail cmp rm ln cp sha256sum tar sleep cut getfacl chown chmod touch dirname grep groupadd groupdel useradd userdel usermod gpasswd; do require_command "$cmd"; done
+for cmd in runuser stat getent id find tail cmp rm ln cp sha256sum tar sleep cut getfacl chown chmod dirname grep groupadd groupdel useradd userdel usermod gpasswd; do require_command "$cmd"; done
 
 mkdir -p "$PROJECT_ROOT/evidence"
 evidence_file="$PROJECT_ROOT/evidence/ubuntu-acceptance-$(date -u '+%Y%m%dT%H%M%SZ').log"
 exec > >(tee "$evidence_file") 2>&1
 created_probe=""
+preservation_file=""
+preservation_file_created=0
 symlink_probe=""
 collision_archive=""
 malicious_archive=""
@@ -26,7 +28,7 @@ cleanup_probe() {
     gpasswd -d "$probe_account" it >/dev/null 2>&1 || true
     userdel "$probe_account" >/dev/null 2>&1 || true
   fi
-  if id haneen >/dev/null 2>&1; then
+  if (( probe_group_created )) && id haneen >/dev/null 2>&1; then
     if id -nG haneen | grep -qw "$probe_group"; then
       gpasswd -d haneen "$probe_group" >/dev/null 2>&1 || true
     fi
@@ -35,6 +37,7 @@ cleanup_probe() {
     groupdel "$probe_group" >/dev/null 2>&1 || true
   fi
   [[ -z "$created_probe" || ! -f "$created_probe" || -L "$created_probe" ]] || rm -f -- "$created_probe"
+  if (( preservation_file_created )) && [[ -f "$preservation_file" && ! -L "$preservation_file" ]]; then rm -f -- "$preservation_file"; fi
   [[ -z "$symlink_probe" || ! -L "$symlink_probe" ]] || rm -f -- "$symlink_probe"
   [[ -z "$collision_archive" || ! -e "$collision_archive" || -L "$collision_archive" ]] || rm -f -- "$collision_archive" "$collision_archive.sha256"
   [[ -z "$malicious_archive" || ! -e "$malicious_archive" || -L "$malicious_archive" ]] || rm -f -- "$malicious_archive" "$malicious_archive.sha256"
@@ -56,13 +59,16 @@ pass "unified CLI setup completed"
 # A real pre-existing file is used to prove Setup does not overwrite content on a rerun.
 preservation_file="$COMPANY_ROOT/marketing/.setup-preservation-probe"
 [[ ! -e "$preservation_file" && ! -L "$preservation_file" ]] || fail "setup-preservation probe path already exists; refusing to overwrite it."
-printf 'preserve-me-%s\n' "$(date -u '+%s')" > "$preservation_file"
+(set -o noclobber; printf 'preserve-me-%s\n' "$(date -u '+%s')" > "$preservation_file") || fail "Could not create setup-preservation probe without overwriting an existing path."
+preservation_file_created=1
 chown root:marketing -- "$preservation_file"
 chmod 0660 -- "$preservation_file"
 expected_content="$(<"$preservation_file")"
 bash "$PROJECT_ROOT/scripts/technova.sh" setup >/dev/null
 [[ "$(<"$preservation_file")" == "$expected_content" ]] || fail "إعادة Setup غيّرت ملفًا موجودًا مسبقًا."
 rm -f -- "$preservation_file"
+preservation_file_created=0
+preservation_file=""
 pass "setup.sh is safe to re-run and preserves existing file content"
 
 for department in "${DEPARTMENTS[@]}"; do
@@ -136,9 +142,10 @@ pass "department group with an unapproved extra member is rejected"
 for department in "${DEPARTMENTS[@]}"; do
   read -r -a department_users <<< "${DEPARTMENT_USERS[$department]}"
   probe_user="${department_users[0]}"
-  created_probe="$COMPANY_ROOT/$department/.acceptance-probe-$probe_user"
-  [[ ! -e "$created_probe" && ! -L "$created_probe" ]] || fail "acceptance probe path already exists: $created_probe"
-  runuser -u "$probe_user" -- touch "$created_probe" || fail "$probe_user could not create a file in own department"
+  probe_file_path="$COMPANY_ROOT/$department/.acceptance-probe-$probe_user"
+  [[ ! -e "$probe_file_path" && ! -L "$probe_file_path" ]] || fail "acceptance probe path already exists: $probe_file_path"
+  runuser -u "$probe_user" -- bash -c 'set -o noclobber; : > "$1"' _ "$probe_file_path" || fail "$probe_user could not create a new file without overwriting an existing path"
+  created_probe="$probe_file_path"
   [[ "$(stat -c '%G' "$created_probe")" == "$department" ]] || fail "SetGID group inheritance failed for $probe_user"
   [[ "$(stat -c '%a' "$created_probe")" == "660" ]] || fail "default ACL or mode inheritance failed for $probe_user"
   getfacl --omit-header -- "$COMPANY_ROOT/$department" | grep -Fqx 'default:other::---' || fail "Default ACL missing on $department"
