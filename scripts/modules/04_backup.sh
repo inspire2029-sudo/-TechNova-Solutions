@@ -142,7 +142,7 @@ create_backup() {
     rm -f -- "$archive"
     die "تعذر نشر ملف SHA-256؛ اتشالت النسخة المنشورة غير المكتملة."
   fi
-  log INFO "اتعملت النسخة الاحتياطية واتراجعت: $archive"
+  log INFO "تم إنشاء النسخة الاحتياطية والتحقق منها: $archive"
   printf '%s\n' "$name"
 }
 
