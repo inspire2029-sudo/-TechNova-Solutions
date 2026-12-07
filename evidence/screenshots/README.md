@@ -1,22 +1,36 @@
-# Screenshots — Ubuntu VM Evidence
+# TechNova Solutions — Screenshot Evidence
 
-احفظي هنا Screenshots أصلية من نافذة الطرفية المتصلة بجلسة Ubuntu VM (hostname: technova). ظهور مخرجات Ubuntu داخل نافذة SSH على Fedora Host مقبول ما دام المصدر واضحًا ولم يتم تعديل الصورة أو تركيب مخرجات.
+This directory contains original PNG evidence captured from the
+TechNova Ubuntu 26.04.1 LTS virtual machine.
 
-## القائمة المطلوبة
+Hostname: technova
+Architecture: AMD64 / x86_64
 
-1. 01-ubuntu-environment.png — /etc/os-release وhostname وuname -m.
-2. 02-users-groups.png — المجموعات الأربع وid/getent للحسابات الثمانية على أكثر من لقطة عند الحاجة.
-3. 03-permissions-access.png — stat وgetfacl ونجاح الوصول المصرح ورفض الوصول غير المصرح.
-4. 04-file-search-operations.png — find وgrep وعمليات Create/Copy/Move/Rename/Delete.
-5. 05-finance-backup-restore.png — Backup وVerify وRestore وcmp.
-6. 06-system-monitoring.png — الجلسات والعمليات والذاكرة والقرص واستهلاك الأقسام.
-7. 07-new-employee-onboarding.png — إنشاء حساب العرض المؤقت واختبار صلاحياته.
-8. 08-misplaced-file-recovery.png — العثور على الملف الاصطناعي ونقله للمسار الصحيح والتحقق من محتواه.
+## Primary Evidence
 
-## قواعد حفظ الدليل
+| File | Description |
+|---|---|
+| 01-ubuntu-environment.png | Ubuntu release, hostname, architecture and kernel |
+| 02-users-groups.png | Department groups and employee accounts |
+| 03-permissions-access.png | Ownership, permissions, ACL and access-control tests |
+| 04-file-search-operations.png | Filename, extension and content search, missing-file detection and file operations |
+| 05-finance-backup-restore.png | Finance backup, SHA-256 verification, restore and content comparison |
+| 06-system-monitoring.png | System resources, sessions, processes and department usage |
+| 07-new-employee-onboarding.png | Temporary IT employee creation, identity and access validation |
+| 08-misplaced-file-recovery.png | Finding and recovering a misplaced synthetic file |
 
-- التقطي الصورة من جلسة التنفيذ الفعلية، من غير تعديل أو تركيب النصوص.
-- لا تظهري أي Password أو Personal Access Token أو بيانات شخصية.
-- خلي الـPrompt أو مخرجات البيئة واضحة بما يثبت إن المصدر Ubuntu VM.
-- لا تحفظي صورًا متوقعة أو صورًا من CI على إنها Screenshots من VM.
-- أضيفي الصور الفعلية بصيغة PNG بهذه الأسماء بعد تنفيذ الخطوات.
+## Supplementary Evidence
+
+| File | Description |
+|---|---|
+| supplementary/02-users-groups-continued.png | Additional employee and group information |
+| supplementary/06-system-monitoring-details.png | Additional system monitoring output |
+| supplementary/07-employee-cleanup.png | Cleanup and removal of the temporary employee account |
+
+## Evidence Integrity
+
+- Screenshots were captured from the actual Ubuntu VM terminal session.
+- PNG files are retained separately for direct viewing on GitHub.
+- Supplementary screenshots provide additional context for primary evidence.
+- No passwords, personal access tokens or credentials should be included.
+- These screenshots complement the automated acceptance logs and project documentation.
