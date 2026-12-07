@@ -21,6 +21,7 @@ USAGE
 
 validate_archive_name() {
   local name="$1"
+  [[ ! -L "$BACKUP_ROOT" ]] || die "مجلد النسخ الاحتياطي لا يمكن يكون Symbolic Link."
   [[ "$name" == "$(basename -- "$name")" ]] || die "اسم الأرشيف لازم يكون اسم ملف فقط."
   [[ "$name" =~ ^technova_(it|hr|finance|marketing|all)_[0-9]{8}T[0-9]{6}Z\.tar\.gz$ ]] || die "اسم الأرشيف مش مطابق للنمط المعتمد."
   [[ -f "$BACKUP_ROOT/$name" && ! -L "$BACKUP_ROOT/$name" ]] || die "الأرشيف مش موجود أو مش ملف عادي داخل مجلد النسخ الاحتياطي."
@@ -35,7 +36,6 @@ verify_archive() {
   (cd "$BACKUP_ROOT" && sha256sum --check --status "$(basename -- "$checksum")") || die "فشل التحقق من SHA-256."
   kind="${name#technova_}"
   kind="${kind%%_*}"
-
   while IFS= read -r entry; do
     [[ -n "$entry" ]] || continue
     count=$((count + 1))
@@ -54,15 +54,14 @@ verify_archive() {
 create_backup() {
   local requested="${1:-finance}" timestamp name archive department unexpected
   local targets=()
+  [[ -d "$COMPANY_ROOT" && ! -L "$COMPANY_ROOT" ]] || die "جذر الشركة مش موجود أو غير آمن."
   if [[ "$requested" == "all" ]]; then targets=("${DEPARTMENTS[@]}")
   else require_safe_department "$requested"; targets=("$requested"); fi
-
   for department in "${targets[@]}"; do
     [[ -d "$COMPANY_ROOT/$department" && ! -L "$COMPANY_ROOT/$department" ]] || die "مجلد القسم مش موجود أو غير آمن: $department"
     unexpected="$(find "$COMPANY_ROOT/$department" -xdev ! -type d ! -type f -print -quit)"
     [[ -z "$unexpected" ]] || die "فيه عنصر مش ملف عادي أو مجلد داخل بيانات القسم: $unexpected"
   done
-
   [[ ! -L "$BACKUP_ROOT" ]] || die "مجلد النسخ الاحتياطي لا يمكن يكون Symbolic Link."
   install -d -m 0700 -o root -g root -- "$BACKUP_ROOT"
   timestamp="$(date -u "$BACKUP_TIMESTAMP_FORMAT")"
