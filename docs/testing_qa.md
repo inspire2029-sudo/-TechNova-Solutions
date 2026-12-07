@@ -118,3 +118,27 @@ GitHub Actions run `47790049149` على Commit `d704503e4146c9ed9c0a8fe4360e02c1
 - Push Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
 
 النتيجة العامة في التشغيلين SUCCESS. ده لا يثبت تنفيذ Ubuntu Server VM أو إعدادات الشبكة والـISO أو المطابقة مع ورقة الدكتور الأصلية.
+
+
+## 8. أحدث قبول بعد اختبارات التعارضات — Commit 5505135
+
+الـCommit الحالي `5505135fc52ac027726fa0b4a037507962629a9e` اجتاز Push CI وPR CI:
+
+- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133
+- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812609269
+- Push Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133/artifacts/16056766221
+- PR Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812609269/artifacts/16054709334
+
+**النتيجة: كل الـJobs في التشغيلين SUCCESS.** Bash syntax وShellCheck بمستوى `--severity=warning` وUbuntu 26.04.1 Container Acceptance كلهم PASS.
+
+اختبارات القبول الإضافية اللي ظهرت PASS في سجل Ubuntu:
+- حساب موظف موجود بعضوية Supplementary غير معتمدة: Setup رفضه.
+- وجود عضو إضافي في Group القسم: Setup رفضه.
+- أرشيف تالف بعد تغيير محتواه: SHA-256 verification رفضه.
+- أرشيف يحتوي على Symbolic Link: Verify رفضه.
+- أرشيف يحتوي على Hard Link: Verify رفضه.
+- مصدر Backup يحتوي على Symbolic Link: إنشاء Backup اترفض.
+
+الاختبار ده يثبت الحالات دي في Ubuntu Container. لسه مش دليلًا على Ubuntu Server VM.
+
+**المتبقي غير المنفذ:** اختبار سباق متزامن متعمد بين عمليتي Backup/إنشاء ملف، واختبار Fault Injection لوحدة أساسية تفشل، واختبار Ubuntu Server VM، وملف التكليف الأصلي وRubric الدكتور، وScreenshots/ZIP النهائية.

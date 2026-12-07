@@ -166,3 +166,27 @@ scripts/technova.sh بيوفر مدخلًا موحدًا لـsetup والبحث 
 - https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
 
 الاختبار ده على Ubuntu 26.04.1 Container، مش Ubuntu Server VM. بالتالي المتبقي الأساسي: تنفيذ VM فعلية، توثيق مخرجاتها وScreenshots، مراجعة ملف التكليف الأصلي وRubric، وإغلاق اختبارات التعارضات والحالات المتزامنة المحددة في مصفوفة QA. لا يتم إعلان التسليم النهائي قبل الخطوات دي.
+
+
+## تحديث نهائي لاختبارات التعارضات — 7 ديسمبر 2026
+
+على Commit `5505135fc52ac027726fa0b4a037507962629a9e` نجح Push run `47812598133` وPR run `47812609269` بالكامل.
+
+الـAcceptance log أكد PASS للحالات التالية:
+1. الحسابات الثمانية ومجموعاتها وHome وShell.
+2. Setup/Re-run مع الحفاظ على محتوى ملف موجود.
+3. رفض حساب موظف موجود بعضوية Supplementary غير معتمدة.
+4. رفض مجموعة قسم فيها عضو إضافي.
+5. عزل الأقسام الأربعة وميراث SetGID وDefault ACL.
+6. Backup/Checksum/Restore/مقارنة cmp.
+7. رفض أرشيف تالف وSymlink archive وHard Link archive.
+8. رفض إنشاء Backup من مصدر يحتوي على Symlink.
+9. تشغيل Search وFile Operations وMonitoring.
+10. Bash Syntax وShellCheck نجحوا في CI.
+
+الأدلة:
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812609269
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133/artifacts/16056766221
+
+النتيجة دي لسه خاصة بـUbuntu 26.04.1 Container. ما زال اعتماد VM، واختبار التزامن وFault Injection، ومراجعة Rubric الدكتور، وScreenshots/ZIP النهائي مطلوبين.
