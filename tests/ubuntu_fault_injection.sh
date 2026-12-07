@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PROJECT_ROOT="$(cd -- "$(dirname -- "\${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../scripts/lib/common.sh
 source "$PROJECT_ROOT/scripts/lib/common.sh"
 load_config
 require_root
 require_ubuntu_target
-[[ "\${TECHNOVA_ALLOW_SYSTEM_TESTS:-}" == "YES" ]] ||
+[[ "${TECHNOVA_ALLOW_SYSTEM_TESTS:-}" == "YES" ]] ||
   die "Fault Injection مخصص لاختبار Ubuntu المعزول فقط."
 
 workspace="$(mktemp -d "$PROJECT_ROOT/.acceptance-fault.XXXXXX")"
 cleanup() {
-  if [[ -n "\${workspace:-}" && "$workspace" == "$PROJECT_ROOT"/.acceptance-fault.* && -d "$workspace" && ! -L "$workspace" ]]; then
+  if [[ -n "${workspace:-}" && "$workspace" == "$PROJECT_ROOT"/.acceptance-fault.* && -d "$workspace" && ! -L "$workspace" ]]; then
     rm -rf -- "$workspace"
   fi
 }
