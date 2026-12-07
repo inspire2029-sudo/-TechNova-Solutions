@@ -92,10 +92,10 @@ printf 'cmp exit code: %s\n' "$?"
 ## 7. مراقبة النظام
 
 ```bash
-bash scripts/technova.sh monitor
+sudo bash scripts/technova.sh monitor
 ```
 
-اشرحي Uptime وCPU sample وLoad Average والذاكرة والـDisk وأعلى العمليات. القيم بتتقري لحظيًا من النظام.
+اشرحي Uptime وCPU sample وLoad Average والذاكرة والـDisk وجلسات المستخدمين المسجلين واستهلاك مجلدات الأقسام وأعلى العمليات. استخدام sudo مطلوب لقراءة استهلاك مجلدات الأقسام المحمية.
 
 ## 8. الاختبارات وحفظ Evidence
 

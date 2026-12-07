@@ -66,7 +66,7 @@ sudo bash scripts/technova.sh backup create finance
 sudo bash scripts/technova.sh backup list
 sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
 sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
-bash scripts/technova.sh monitor
+sudo bash scripts/technova.sh monitor
 ```
 
 كلمات المرور بتتحدد بشكل منفصل من مسؤول النظام، وممنوع تخزينها في Git:

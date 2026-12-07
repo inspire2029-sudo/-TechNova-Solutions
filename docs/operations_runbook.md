@@ -79,7 +79,7 @@ bash scripts/technova.sh search missing hr records/missing-file.csv
 bash scripts/technova.sh files demo
 sudo bash scripts/technova.sh backup create finance
 sudo bash scripts/technova.sh backup list
-bash scripts/technova.sh monitor
+sudo bash scripts/technova.sh monitor
 ```
 
 ## 8. Verify وRestore

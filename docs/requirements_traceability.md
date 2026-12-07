@@ -46,7 +46,7 @@
 | BKP-04 | Restore لمكان منفصل دون الكتابة على الأصل | `04_backup.sh` | `TC-BKP-04` | TESTED في مساحة مؤقتة على Debian؛ إعادة Ubuntu CI مطلوبة |
 | SRCH-01 | البحث عن الاسم والامتداد | `05_search.sh` | `TC-SRCH-01` | TESTED محليًا — البحث بالاسم والامتداد `.csv`؛ إعادة CI مطلوبة |
 | SRCH-02 | البحث عن نص وغياب النتائج | `05_search.sh` | `TC-SRCH-02` | TESTED في الاختبارات الوظيفية |
-| MON-01 | Uptime/CPU/Load/Memory/Disk/Processes | `system_monitor.sh` | `TC-MON-01` | TESTED في الاختبارات الوظيفية |
+| MON-01 | Uptime/CPU/Load/Memory/Disk/Processes/Logged-in sessions/Department directory usage | `system_monitor.sh` | `TC-MON-01` | Extended implementation; Ubuntu VM verification pending |
 | INT-01 | تشغيل Modules الأساسية بالترتيب وإيقاف الفشل | `setup.sh` | `TC-INT-01` | IMPLEMENTED؛ مطلوب إعادة القبول بعد التحديث |
 | INT-02 | واجهة تشغيل موحدة لباقي الوظائف | `scripts/technova.sh` | Smoke tests وUbuntu CI | IMPLEMENTED؛ إعادة CI مطلوبة |
 | QA-01 | Bash syntax وShellCheck | `tests/run.sh`, workflow | `TC-QA-01` | ShellCheck نجح في CI السابق؛ التعديلات الجديدة تنتظر CI |
