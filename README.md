@@ -72,11 +72,11 @@
 | Fault Injection | PASS |
 | Concurrency | PASS |
 
-**GitHub Actions Run #70** على Merge Commit نجح في الوظيفتين، وشمل اختبارات Bash وShellCheck واختبار القبول الإداري على Ubuntu.
+**GitHub Actions Run #72** على Merge Commit نجح في الوظيفتين، وشمل اختبارات Bash وShellCheck واختبار القبول الإداري على Ubuntu.
 
-- [GitHub Actions Run 70](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183)
-- [Source ZIP Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16112208971)
-- [Ubuntu Acceptance Evidence Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16113876719)
+- [GitHub Actions Run 72](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47947473303)
+- [Source ZIP Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47947473303/artifacts/16115104563)
+- [Ubuntu Acceptance Evidence Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47947473303/artifacts/16115424083)
 
 ## أدلة التنفيذ
 
@@ -93,7 +93,7 @@
 | الحالة | Closed and Merged |
 | الفرع الأساسي | `main` |
 | Merge Commit | `b21145196461141779c76582dc3710cf2d2c6898` |
-| CI بعد الدمج | Run #70 — SUCCESS |
+| CI بعد الدمج | Run #72 — SUCCESS |
 
 ## حدود التقييم التقني
 

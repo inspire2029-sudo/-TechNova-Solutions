@@ -24,9 +24,9 @@
 
 ## GitHub Actions Artifacts
 
-التشغيل رقم 70 على Merge Commit أنتج ملف Source ZIP وسجل Ubuntu Acceptance Evidence.
+التشغيل رقم 72 على Merge Commit أنتج ملف Source ZIP وسجل Ubuntu Acceptance Evidence.
 
-- [Source ZIP](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16112208971)
-- [Ubuntu Acceptance Evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16113876719)
+- [Source ZIP](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47947473303/artifacts/16115104563)
+- [Ubuntu Acceptance Evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47947473303/artifacts/16115424083)
 
 تاريخ انتهاء صلاحية ملفات Artifacts هو 6 يناير 2027.
