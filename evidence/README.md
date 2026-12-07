@@ -29,3 +29,14 @@
 - ما ترفعيش Backup حقيقي يحتوي على بيانات حساسة إلى Git.
 - كل Log لازم يحتوي على الوقت والبيئة والـCommit قدر الإمكان.
 - الـArtifacts مؤقتة حسب مدة الاحتفاظ في GitHub Actions؛ احتفظي بنسخة منها قبل انتهاء الصلاحية.
+
+
+## آخر أدلة CI على الكود الحالي
+
+- Commit: `ab40989e57ed94cfd998ee8c6e9f939dd76e442b`
+- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653
+- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810913311
+- Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
+- النتيجة: ShellCheck PASS وUbuntu 26.04.1 Container Acceptance PASS.
+
+الأدلة دي تخص Container وCI فقط. لسه مفيش Ubuntu Server VM logs أو Screenshots محفوظة.

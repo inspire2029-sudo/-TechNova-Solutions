@@ -63,3 +63,30 @@
 2. Fedora هي جهاز التطوير الأساسي، وليست بيئة قبول لهذا التكليف.
 3. لا يتم إعلان المطابقة الأكاديمية قبل مراجعة ملف التكليف الأصلي وRubric الدكتور.
 4. أي اختبار لم يُنفذ على بيئته المطلوبة يفضل `BLOCKED` أو `PARTIAL`، ولا يتحول إلى `PASS` بسبب وجود سكريبت أو مستند فقط.
+
+
+## 5. آخر تحديث امتثال — Commit ab40989
+
+الجدول الأصلي بيوثق وقت إعداد المصفوفة، والملحق ده بيحدث حالة التنفيذ بعد نجاح Push CI وPR CI على Commit `ab40989e57ed94cfd998ee8c6e9f939dd76e442b`.
+
+| مجموعة المتطلبات | أحدث نتيجة مثبتة | الحالة |
+|---|---|---|
+| Users/Groups وHome وShell وعضويات الأقسام | اجتازت اختبار القبول على Ubuntu 26.04.1 Container | PASS داخل Container |
+| عدم منح صلاحيات إدارية | حسابات القبول لم تحمل sudo/wheel/adm أو عضويات أخرى | PASS للـfresh state؛ اختبار تعارض حساب قائم مطلوب |
+| File System وPreservation | بناء الأقسام وإعادة Setup مع الحفاظ على Marker نجحا | PASS داخل Container |
+| Atomic File Publish | آلية temp-file وHard-Link نُفذت واجتاز Setup؛ لم يتم اختبار سباق متزامن متعمد | PARTIAL |
+| Permissions/SetGID/Default ACL/Isolation | اختبارات الوصول لكل قسم وميراث المجموعة والوضع نجحت | PASS داخل Container |
+| Backup/Checksum/Restore | إنشاء نسخة Finance والتحقق والاستعادة والمقارنة نجحت | PASS داخل Container |
+| رفض الأرشيفات غير الآمنة | أرشيف تالف وSymlink source/archive اترفضوا | PASS للسيناريوهات المنفذة؛ اختبارات Hard-Link/TOCTOU أوسع مطلوبة |
+| Monitoring وCLI | وظائف المراقبة والبحث والنسخ عبر الواجهة الموحدة اشتغلت | PASS داخل Container |
+| Bash Syntax وShellCheck | جميع ملفات Bash اجتازت الفحص وShellCheck | PASS في Push وPR CI |
+| Ubuntu Server VM Evidence | لم تُنفذ VM فعلية بعد | BLOCKED |
+| ورقة الدكتور الأصلية وRubric | الملف غير متاح للمراجعة | BLOCKED |
+| ZIP وEvidence الخاصة بالـVM | لم يتم تجهيزها قبل الاختبار الفعلي | NOT STARTED |
+
+روابط الإثبات:
+- Push CI: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653
+- PR CI: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810913311
+- Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
+
+ما زال الاعتماد النهائي متوقفًا على Ubuntu Server VM وملف التكليف الأصلي وRubric الدكتور.

@@ -91,3 +91,30 @@ GitHub Actions run `47790049149` على Commit `d704503e4146c9ed9c0a8fe4360e02c1
 - اختبار Container مش دليل VM.
 - أي Test Case لم يُنفذ يفضل `BLOCKED` أو `NOT EXECUTED`.
 - بعد تغيير كود متعلق باختبار، لازم الاختبار المرتبط يتعاد قبل إعادة اعتماد نتيجته.
+
+
+## 7. إعادة تقييم النسخة الحالية — Commit ab40989
+
+الجدول السابق بيوثق مراحل الاختبار وقت كتابة كل سجل. الملحق ده هو المرجع الأحدث للحالة بعد تشغيل GitHub Actions على Commit `ab40989e57ed94cfd998ee8c6e9f939dd76e442b`.
+
+| Test ID | Actual Result في أحدث تشغيل | Status |
+|---|---|---|
+| TC-USER-01/02 | أربع Groups وثمانية حسابات، Home وShell وPrimary/Supplementary Groups اتراجعوا في Ubuntu 26.04.1 Container | PASS في Container |
+| TC-SEC-05/06 | حسابات الاختبار خالية من sudo/wheel/adm والعضويات الإضافية، ومجموعات الأقسام بلا أعضاء إضافيين | PASS للـfresh state؛ اختبار تعارض حساب/مجموعة موجودة مسبقًا لسه مطلوب |
+| TC-FS-01/02 | الأقسام اتعملت، وإعادة Setup حافظت على محتوى Marker موجود | PASS في Container |
+| TC-FS-04 | إنشاء الملفات وإعادة التشغيل نجحا مع حماية الملفات الموجودة | PARTIAL؛ اختبار سباق متزامن متعمد لسه غير منفذ |
+| TC-PERM-01/02/03 | Ownership و2770/0660 وSetGID/Default ACL ومنع الوصول بين كل الأقسام نجح | PASS في Container |
+| TC-SRCH-01/02 | البحث بالاسم والامتداد والنص وسلوك عدم وجود نتيجة نجح | PASS |
+| TC-BKP-01/02/04 | Backup وSHA-256 وRestore منفصل ومقارنة cmp وصلاحيات Restore نجحت | PASS في Container |
+| TC-BKP-03 | أرشيف تالف وأرشيف يحتوي على Symlink ومصدر Backup يحتوي على Symlink اترفضوا | PASS للسيناريوهات المختبرة؛ Hard-Link injection وتزامن إنشاء نسختين pending |
+| TC-INT-01/02 | Setup/Re-run والوظائف الأساسية عبر scripts/technova.sh نجحت | PASS في Container؛ Fault injection لوحدة فاشلة pending |
+| TC-QA-01 | bash -n لكل ملفات Bash | PASS في Push وPR CI |
+| TC-QA-02 | ShellCheck --severity=warning | PASS في Push وPR CI |
+| TC-ENV-01 | Ubuntu 26.04.1 LTS وx86_64 تم التحقق منهما داخل Container | PARTIAL؛ Ubuntu Server VM الفعلية لسه مطلوبة |
+
+**Runs الحالية:**
+- Push: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653
+- PR: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810913311
+- Push Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
+
+النتيجة العامة في التشغيلين SUCCESS. ده لا يثبت تنفيذ Ubuntu Server VM أو إعدادات الشبكة والـISO أو المطابقة مع ورقة الدكتور الأصلية.

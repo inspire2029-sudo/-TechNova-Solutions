@@ -119,3 +119,10 @@ sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 - Restore بيتم في مجلد منفصل بصلاحيات `0700` للمجلدات و`0600` للملفات، من غير الكتابة فوق بيانات الشركة الأصلية.
 
 راجع `docs/security_review.md` و`docs/requirements_traceability.md` و`docs/testing_qa.md` لمعرفة اللي اتنفذ واللي لسه محتاج إثباتًا داخل Ubuntu Server VM أو مطابقة مع ورقة الدكتور الأصلية.
+
+
+## آخر حالة تحقق
+
+Commit الحالي على فرع التطوير اجتاز Push CI وPR CI بتاريخ 7 ديسمبر 2026، بما يشمل ShellCheck واختبار القبول داخل Ubuntu 26.04.1 Container. سجل التشغيل والقيود الحالية موثقين في `docs/testing_qa.md` و`docs/requirements_traceability.md` و`docs/security_review.md`.
+
+ده مش بديل عن تشغيل Ubuntu Server 26.04.1 LTS داخل VM فعلية، ولسه محتاجين ملف التكليف الأصلي وRubric الدكتور للمطابقة النهائية.

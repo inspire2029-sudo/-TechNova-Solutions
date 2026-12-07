@@ -145,3 +145,24 @@ scripts/technova.sh بيوفر مدخلًا موحدًا لـsetup والبحث 
 بعدها اعرضوا البحث بالاسم والامتداد والنص، ثم ديمو عمليات الملفات. اعملوا Backup لـFinance، واعرضوا list وverify وrestore، واستخدموا cmp لإثبات تطابق الملف المستعاد مع الأصل. أخيرًا شغّلوا Monitoring والاختبارات الآمنة.
 
 كل النتائج المعروضة لازم تكون من Ubuntu Server VM الفعلية أو من Logs موصوفة بمصدرها؛ ما نعرضش نتيجة متوقعة على إنها تشغيل حقيقي.
+
+
+## تحديث نتائج المراجعة — 7 ديسمبر 2026
+
+بعد التعديلات الأمنية، تم تنفيذ Commit `ab40989e57ed94cfd998ee8c6e9f939dd76e442b` على فرع التطوير. Push run `47810902653` وPR run `47810913311` انتهيا بنجاح.
+
+- Bash Syntax: PASS.
+- ShellCheck: PASS مع `--severity=warning`.
+- Ubuntu 26.04.1 Container acceptance: PASS.
+- User/Group/Home/Primary Group/Shell وغياب العضويات الإدارية: PASS في fresh test environment.
+- Setup rerun وحفظ محتوى ملف موجود: PASS.
+- الأقسام الأربعة وSetGID وDefault ACL ومنع الوصول المتقاطع: PASS.
+- Search وFile Operations وBackup وChecksum وRestore وcmp: PASS.
+- رفض أرشيف تالف وSymlink archive/source: PASS.
+
+روابط التشغيل:
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810913311
+- https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
+
+الاختبار ده على Ubuntu 26.04.1 Container، مش Ubuntu Server VM. بالتالي المتبقي الأساسي: تنفيذ VM فعلية، توثيق مخرجاتها وScreenshots، مراجعة ملف التكليف الأصلي وRubric، وإغلاق اختبارات التعارضات والحالات المتزامنة المحددة في مصفوفة QA. لا يتم إعلان التسليم النهائي قبل الخطوات دي.
