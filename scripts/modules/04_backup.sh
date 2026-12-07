@@ -52,7 +52,7 @@ verify_archive() {
 }
 
 create_backup() {
-  local requested="${1:-finance}" timestamp name archive department
+  local requested="${1:-finance}" timestamp name archive department unexpected
   local targets=()
   if [[ "$requested" == "all" ]]; then targets=("${DEPARTMENTS[@]}")
   else require_safe_department "$requested"; targets=("$requested"); fi
@@ -63,8 +63,8 @@ create_backup() {
     [[ -z "$unexpected" ]] || die "فيه عنصر مش ملف عادي أو مجلد داخل بيانات القسم: $unexpected"
   done
 
-  install -d -m 0700 -o root -g root -- "$BACKUP_ROOT"
   [[ ! -L "$BACKUP_ROOT" ]] || die "مجلد النسخ الاحتياطي لا يمكن يكون Symbolic Link."
+  install -d -m 0700 -o root -g root -- "$BACKUP_ROOT"
   timestamp="$(date -u "$BACKUP_TIMESTAMP_FORMAT")"
   name="technova_${requested}_${timestamp}.tar.gz"
   archive="$BACKUP_ROOT/$name"
@@ -81,6 +81,7 @@ create_backup() {
 }
 
 list_backups() {
+  [[ ! -L "$BACKUP_ROOT" ]] || die "مجلد النسخ الاحتياطي لا يمكن يكون Symbolic Link."
   install -d -m 0700 -o root -g root -- "$BACKUP_ROOT"
   find "$BACKUP_ROOT" -maxdepth 1 -type f -name 'technova_*.tar.gz' -printf '%f\t%s bytes\n' | sort
 }
@@ -88,14 +89,14 @@ list_backups() {
 restore_backup() {
   local name="$1" stamp destination archive
   verify_archive "$name"
-  install -d -m 0700 -o root -g root -- "$RESTORE_ROOT"
   [[ ! -L "$RESTORE_ROOT" ]] || die "مسار الاستعادة لا يمكن يكون Symbolic Link."
+  install -d -m 0700 -o root -g root -- "$RESTORE_ROOT"
   stamp="$(date -u "$BACKUP_TIMESTAMP_FORMAT")"
   destination="$RESTORE_ROOT/restore-$stamp"
   [[ ! -e "$destination" ]] || die "مجلد الاستعادة موجود بالفعل ومش هانكتب فوقه."
   install -d -m 0700 -o root -g root -- "$destination"
   archive="$BACKUP_ROOT/$name"
-  tar --extract --gzip --file="$archive" --directory="$destination" --no-same-owner --no-same-permissions
+  tar --extract --gzip --file="$archive" --directory="$destination" --acls --no-same-owner --no-same-permissions
   chmod 0700 "$destination"
   log INFO "اتعملت الاستعادة في مجلد منفصل: $destination"
   log INFO "راجع المحتويات قبل أي نقل لبيانات التشغيل."
