@@ -67,9 +67,16 @@ pass "concurrent Backup publication: exactly one archive won, checksum verified,
 rm -f -- "$backup_root/$archive_name" "$backup_root/$archive_name.sha256"
 
 company_probe="$workspace/concurrent-company"
-TECHNOVA_COMPANY_ROOT="$company_probe" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" > "$workspace/files-one.log" 2>&1 &
+
+# Keep the test COMPANY_ROOT separate from the default /home boundary.
+file_creation_env=(
+  "TECHNOVA_COMPANY_ROOT=$company_probe"
+  "TECHNOVA_HOME_ROOT=$workspace/home"
+)
+
+env "${file_creation_env[@]}" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" > "$workspace/files-one.log" 2>&1 &
 files_pid_one=$!
-TECHNOVA_COMPANY_ROOT="$company_probe" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" > "$workspace/files-two.log" 2>&1 &
+env "${file_creation_env[@]}" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" > "$workspace/files-two.log" 2>&1 &
 files_pid_two=$!
 
 if wait "$files_pid_one"; then files_status_one=0; else files_status_one=$?; fi
@@ -77,7 +84,7 @@ if wait "$files_pid_two"; then files_status_two=0; else files_status_two=$?; fi
 (( files_status_one == 0 || files_status_two == 0 )) ||
   die "عمليتا إنشاء ملفات الشركة فشلتا معًا."
 
-TECHNOVA_COMPANY_ROOT="$company_probe" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" >/dev/null ||
+env "${file_creation_env[@]}" bash "$PROJECT_ROOT/scripts/modules/02_directories_files.sh" >/dev/null ||
   die "إعادة تشغيل Module الملفات بعد السباق فشلت."
 
 file_count="$(find "$company_probe" -xdev -type f -print | wc -l)"
