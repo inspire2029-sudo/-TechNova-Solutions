@@ -19,8 +19,10 @@ malicious_archive=""
 malicious_workspace=""
 probe_group="technova_accept_extra"
 probe_account="technova_accept_probe"
+probe_group_created=0
+probe_account_created=0
 cleanup_probe() {
-  if id "$probe_account" >/dev/null 2>&1; then
+  if (( probe_account_created )) && id "$probe_account" >/dev/null 2>&1; then
     gpasswd -d "$probe_account" it >/dev/null 2>&1 || true
     userdel "$probe_account" >/dev/null 2>&1 || true
   fi
@@ -29,7 +31,7 @@ cleanup_probe() {
       gpasswd -d haneen "$probe_group" >/dev/null 2>&1 || true
     fi
   fi
-  if getent group "$probe_group" >/dev/null 2>&1; then
+  if (( probe_group_created )) && getent group "$probe_group" >/dev/null 2>&1; then
     groupdel "$probe_group" >/dev/null 2>&1 || true
   fi
   [[ -z "$created_probe" || ! -f "$created_probe" || -L "$created_probe" ]] || rm -f -- "$created_probe"
@@ -53,6 +55,7 @@ pass "unified CLI setup completed"
 
 # A real pre-existing file is used to prove Setup does not overwrite content on a rerun.
 preservation_file="$COMPANY_ROOT/marketing/.setup-preservation-probe"
+[[ ! -e "$preservation_file" && ! -L "$preservation_file" ]] || fail "setup-preservation probe path already exists; refusing to overwrite it."
 printf 'preserve-me-%s\n' "$(date -u '+%s')" > "$preservation_file"
 chown root:marketing -- "$preservation_file"
 chmod 0660 -- "$preservation_file"
@@ -103,7 +106,10 @@ done
 pass "cross-department isolation and absence of sudo/wheel/adm memberships"
 
 # Existing employee accounts with an unexpected supplementary group must fail closed.
+getent group "$probe_group" >/dev/null 2>&1 && fail "reserved supplementary-group probe name already exists; refusing to reuse it."
+id "$probe_account" >/dev/null 2>&1 && fail "reserved account probe name already exists; refusing to reuse it."
 groupadd "$probe_group"
+probe_group_created=1
 usermod --append --groups "$probe_group" haneen
 if bash "$PROJECT_ROOT/scripts/modules/01_users_groups.sh" >/dev/null 2>&1; then
   fail "Users module accepted an existing employee with an extra supplementary group."
@@ -112,16 +118,19 @@ gpasswd -d haneen "$probe_group" >/dev/null
 group_entry="$(getent group "$probe_group")"
 [[ -z "${group_entry##*:}" ]] || fail "Supplementary-group probe cleanup failed."
 groupdel "$probe_group"
+probe_group_created=0
 pass "existing employee with an unapproved supplementary group is rejected"
 
 # A pre-existing extra member in a department group must also stop setup.
 useradd --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin --gid nogroup "$probe_account"
+probe_account_created=1
 usermod --append --groups it "$probe_account"
 if bash "$PROJECT_ROOT/scripts/modules/01_users_groups.sh" >/dev/null 2>&1; then
   fail "Users module accepted an unapproved supplementary member in the it group."
 fi
 gpasswd -d "$probe_account" it >/dev/null
 userdel "$probe_account"
+probe_account_created=0
 pass "department group with an unapproved extra member is rejected"
 
 for department in "${DEPARTMENTS[@]}"; do
@@ -167,6 +176,7 @@ pass "Finance backup, SHA-256 verification, isolated restore and byte-for-byte c
 sleep 1
 corrupt_name="technova_finance_$(date -u '+%Y%m%dT%H%M%SZ').tar.gz"
 collision_archive="$BACKUP_ROOT/$corrupt_name"
+[[ ! -e "$collision_archive" && ! -L "$collision_archive" && ! -e "$collision_archive.sha256" && ! -L "$collision_archive.sha256" ]] || fail "corruption probe archive or checksum path already exists."
 cp -- "$archive_path" "$collision_archive"
 original_hash="$(sha256sum -- "$archive_path")"
 original_hash="${original_hash%% *}"
@@ -182,7 +192,7 @@ pass "corrupted archive is rejected by SHA-256 verification"
 # A structurally checksum-valid archive containing a symbolic link must be rejected.
 malicious_name="technova_it_20991231T235957Z.tar.gz"
 malicious_archive="$BACKUP_ROOT/$malicious_name"
-[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" ]] || fail "malicious archive probe name already exists."
+[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" && ! -e "$malicious_archive.sha256" && ! -L "$malicious_archive.sha256" ]] || fail "malicious archive probe name already exists."
 malicious_workspace="$(mktemp -d "$PROJECT_ROOT/.archive-link-probe.XXXXXX")"
 mkdir -m 0700 "$malicious_workspace/it"
 ln -s /etc/passwd "$malicious_workspace/it/pivot"
@@ -200,7 +210,7 @@ pass "checksum-valid archive containing a symbolic link is rejected"
 # A checksum-valid archive containing a hard link must also be rejected.
 malicious_name="technova_it_20991231T235958Z.tar.gz"
 malicious_archive="$BACKUP_ROOT/$malicious_name"
-[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" ]] || fail "hard-link archive probe name already exists."
+[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" && ! -e "$malicious_archive.sha256" && ! -L "$malicious_archive.sha256" ]] || fail "hard-link archive probe name already exists."
 malicious_workspace="$(mktemp -d "$PROJECT_ROOT/.archive-hardlink-probe.XXXXXX")"
 mkdir -m 0700 "$malicious_workspace/it"
 printf '%s\\n' 'hard-link target' > "$malicious_workspace/it/source"
@@ -218,6 +228,7 @@ pass "checksum-valid archive containing a hard link is rejected"
 
 # Creating a backup with a symbolic link in its source tree must fail closed.
 symlink_probe="$COMPANY_ROOT/it/.acceptance-symlink-probe"
+[[ ! -e "$symlink_probe" && ! -L "$symlink_probe" ]] || fail "source symlink probe path already exists."
 ln -s /etc/passwd "$symlink_probe"
 if bash "$PROJECT_ROOT/scripts/technova.sh" backup create it >/dev/null 2>&1; then
   fail "Backup accepted a source tree containing a symbolic link."
