@@ -1,0 +1,30 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Runtime artefacts
+*.log
+*.tar
+*.tar.gz
+*.tgz
+*.sha256
+backups/
+restore/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test caches
+__pycache__/
+.pytest_cache/
+.coverage
