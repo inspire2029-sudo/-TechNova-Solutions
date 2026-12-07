@@ -57,7 +57,7 @@ IT,12,2
 HR,5,1
 Finance,6,0
 Marketing,8,2"
-write_demo_file finance reports/q4-budget.csv "cost_center,planned_usd,actual_usd
+write_demo_file finance reports/q4-budget.csv "cost_center,budget_planned_usd,actual_usd
 FIN-OPS,12000,10850
 FIN-SYSTEMS,8000,7650
 FIN-TRAINING,2500,1900"
