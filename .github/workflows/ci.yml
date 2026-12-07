@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   shell-validation:
-    name: Bash syntax, configuration and search tests
+    name: Bash syntax, functional checks and ShellCheck
     runs-on: ubuntu-24.04
     steps:
       - name: Check out source
@@ -25,3 +25,33 @@ jobs:
 
       - name: Run project checks
         run: bash tests/run.sh
+
+  ubuntu-acceptance:
+    name: Ubuntu 26.04 administrative acceptance
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    timeout-minutes: 15
+    steps:
+      - name: Install runtime and checkout dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install --yes \
+            acl ca-certificates coreutils diffutils findutils git grep gzip \
+            hostname passwd procps sed tar util-linux
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Confirm target environment
+        run: |
+          . /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "26.04"
+          test "$(id -u)" -eq 0
+          printf 'Target: %s\n' "$PRETTY_NAME"
+          uname -a
+
+      - name: Run isolated administrative acceptance tests
+        run: |
+          TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
