@@ -1,54 +1,42 @@
-# فهرس أدلة التنفيذ
+# فهرس الأدلة — TechNova Solutions
 
-كل دليل لازم يوضح المصدر والبيئة والتاريخ والـCommit. ممنوع عرض نتيجة متوقعة على إنها نتيجة فعلية أو اعتبار صورة من Fedora دليلًا على Ubuntu.
+يحتوي هذا المجلد على سجل قبول Ubuntu VM الفعلي، بينما توجد لقطات الشاشة الأصلية في `evidence/screenshots/`. أدلة الـVM والـContainer منفصلة، ولا يتم تقديم أحدهما على أنه الآخر.
 
-## سجل CI سابق
+## 1. Ubuntu VM acceptance
 
-آخر قبول إداري موثق قبل التعديلات الحالية كان على Ubuntu 26.04.1 Container:
-- Run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149
-- Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47790049149/artifacts/16044504867
-- Commit: d704503e4146c9ed9c0a8fe4360e02c11a34043d
-- النتيجة وقتها: ACCEPTANCE RESULT: PASS
+- التاريخ: 7 ديسمبر 2026.
+- النظام: Ubuntu 26.04.1 LTS، AMD64/x86_64.
+- Hostname: `technova`.
+- Kernel: `7.0.0-48-generic`.
+- السجل الفعلي: [`ubuntu-acceptance-20261207T204420Z.log`](ubuntu-acceptance-20261207T204420Z.log).
+- النتيجة: `ACCEPTANCE RESULT: PASS`.
 
-ده إثبات لاختبار Container على النسخة السابقة فقط، ومش دليل على التعديلات الأمنية الحالية أو على Ubuntu Server VM.
+غطّى سجل القبول إنشاء المستخدمين والمجموعات، وHome directories، وعزل الأقسام، وSetGID وDefault ACL، والبحث وعمليات الملفات، وFinance Backup/Verify/Restore و`cmp`، ورفض الأرشيفات غير الآمنة، ومراقبة النظام، وFault Injection، واختبارات التزامن.
 
-## أدلة Ubuntu Server VM المطلوبة
+## 2. Screenshots الأصلية
 
-بعد تجهيز Ubuntu Server 26.04.1 LTS AMD64 داخل VM مخصصة، احفظي الأدلة الفعلية في:
-- evidence/vm/environment/: /etc/os-release وuname -m ونسخة Bash.
-- evidence/vm/users-groups/: getent وid وبيانات Home.
-- evidence/vm/permissions/: stat وgetfacl ونتائج السماح والمنع.
-- evidence/vm/backup-restore/: اسم الأرشيف ونتيجة SHA-256 وملف cmp.
-- evidence/vm/monitoring/: مخرجات المراقبة.
-- evidence/vm/screenshots/: Screenshots فعلية من Ubuntu Server VM.
+تم التقاط 8 صور أساسية و3 صور تكميلية من نافذة جلسة Ubuntu VM الفعلية. الملفات بصيغة PNG ومحفوظة في [`evidence/screenshots/`](screenshots/).
 
-مفيش أدلة VM فعلية محفوظة حتى الآن. ما تعمليش ملفات شكلية مكان الأدلة وما تنقليش Logs الـContainer على إنها Logs VM.
+يتضمن الفهرس:
+- `01-ubuntu-environment.png` — إصدار Ubuntu وhostname والمعمارية والـKernel.
+- `02-users-groups.png` و`supplementary/02-users-groups-continued.png` — مجموعات الأقسام وحسابات الموظفين.
+- `03-permissions-access.png` — الملكية والصلاحيات وACL.
+- `04-file-search-operations.png` — عمليات البحث والملفات.
+- `05-finance-backup-restore.png` — النسخ الاحتياطي والتحقق والاستعادة.
+- `06-system-monitoring.png` و` supplementary/06-system-monitoring-details.png` — مراقبة النظام.
+- `07-new-employee-onboarding.png` و` supplementary/07-employee-cleanup.png` — إنشاء موظف العرض المؤقت واختبار الوصول ثم حذف الحساب.
+- `08-misplaced-file-recovery.png` — العثور على الملف التجريبي ونقله والتحقق من الوجهة والمحتوى.
 
-## سياسة الأدلة
-- ما تخزنيش كلمات مرور أو Tokens أو مفاتيح SSH.
-- ما ترفعيش Backup حقيقي يحتوي على بيانات حساسة إلى Git.
-- كل Log لازم يحتوي على الوقت والبيئة والـCommit قدر الإمكان.
-- الـArtifacts مؤقتة حسب مدة الاحتفاظ في GitHub Actions؛ احتفظي بنسخة منها قبل انتهاء الصلاحية.
+القائمة الرسمية وأوصاف الصور موجودة في [`evidence/screenshots/README.md`](screenshots/README.md).
 
+## 3. GitHub Actions
 
-## آخر أدلة CI على الكود الحالي
+تُحفظ نتائج اختبارات Bash وShellCheck والقبول الإداري كـActions artifacts مؤقتة. راجعي الروابط الأحدث في `README.md` و`docs/testing_qa.md`، واحتفظي بنسخة قبل انتهاء صلاحية الـArtifacts.
 
-- Commit: `ab40989e57ed94cfd998ee8c6e9f939dd76e442b`
-- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653
-- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810913311
-- Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47810902653/artifacts/16056350033
-- النتيجة: ShellCheck PASS وUbuntu 26.04.1 Container Acceptance PASS.
+## 4. سياسة الأدلة
 
-الأدلة دي تخص Container وCI فقط. لسه مفيش Ubuntu Server VM logs أو Screenshots محفوظة.
-
-
-## أحدث قبول — Commit 5505135
-
-- Push Workflow: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133
-- PR Workflow: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812609269
-- Push Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133/artifacts/16056766221
-- PR Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812609269/artifacts/16054709334
-- Commit: `5505135fc52ac027726fa0b4a037507962629a9e`
-- النتيجة: Push وPR CI SUCCESS؛ ShellCheck وUbuntu Container Acceptance PASS.
-
-أضيفت للحالات المثبتة: رفض حساب بعضوية إضافية، ورفض عضو إضافي في Group قسم، ورفض Hard Link archive. لا توجد حتى الآن أدلة Ubuntu Server VM.
+- لا تخزّني كلمات مرور أو Tokens أو مفاتيح SSH.
+- لا ترفعي Backup حقيقي يحتوي على بيانات حساسة إلى Git.
+- كل Log يجب أن يوضح الوقت والبيئة والـCommit قدر الإمكان.
+- لا تقدمي نتائج متوقعة أو صورًا تجريبية على أنها Evidence فعلية.
+- صور الـVM والسجلات الأصلية تظل منفصلة بوضوح عن أدلة CI التي تستخدم Ubuntu container.
