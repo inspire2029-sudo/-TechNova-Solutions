@@ -1,0 +1,70 @@
+Ubuntu acceptance run: 2026-12-07T20:44:20Z
+OS: Ubuntu 26.04.1 LTS
+Architecture: x86_64
+Kernel: 7.0.0-48-generic
+2026-12-07T20:44:20Z [INFO] بدء إعداد TechNova Solutions على Ubuntu 26.04.1 LTS AMD64.
+2026-12-07T20:44:20Z [INFO] مسار الشركة: /srv/technova
+2026-12-07T20:44:20Z [INFO] تشغيل الوحدة: 01_users_groups.sh
+2026-12-07T20:44:21Z [INFO] المجموعة موجودة بالفعل ومن غير أعضاء إضافيين: it
+2026-12-07T20:44:21Z [INFO] المجموعة موجودة بالفعل ومن غير أعضاء إضافيين: hr
+2026-12-07T20:44:21Z [INFO] المجموعة موجودة بالفعل ومن غير أعضاء إضافيين: finance
+2026-12-07T20:44:21Z [INFO] المجموعة موجودة بالفعل ومن غير أعضاء إضافيين: marketing
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: haneen
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: abrar
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: amina
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: esraa
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: aya
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: ahmed
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: adham
+2026-12-07T20:44:21Z [INFO] اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: yahya
+2026-12-07T20:44:21Z [INFO] اكتملت مراجعة المستخدمين والمجموعات، من غير منح صلاحيات إدارية أو تعديل عضويات إضافية تلقائيًا.
+2026-12-07T20:44:21Z [INFO] تشغيل الوحدة: 02_directories_files.sh
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/it/assets/inventory.csv
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/it/operations/access-review.txt
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/hr/policies/onboarding-policy.txt
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/hr/records/staffing-summary.csv
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/finance/reports/q4-budget.csv
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/finance/policies/expense-policy.txt
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/marketing/campaigns/campaign-plan.txt
+2026-12-07T20:44:21Z [INFO] الملف موجود وبياناته وملكيته وصلاحياته محفوظة: /srv/technova/marketing/analytics/channel-summary.csv
+2026-12-07T20:44:21Z [INFO] اكتمل إنشاء هيكل الأقسام والبيانات التجريبية من غير استبدال أو تبنّي ملفات غير متوقعة.
+2026-12-07T20:44:21Z [INFO] تشغيل الوحدة: 03_permissions.sh
+2026-12-07T20:44:21Z [INFO] اتضبطت واتراجعت ملكية وصلاحيات وACL القسم: it
+2026-12-07T20:44:22Z [INFO] اتضبطت واتراجعت ملكية وصلاحيات وACL القسم: hr
+2026-12-07T20:44:22Z [INFO] اتضبطت واتراجعت ملكية وصلاحيات وACL القسم: finance
+2026-12-07T20:44:22Z [INFO] اتضبطت واتراجعت ملكية وصلاحيات وACL القسم: marketing
+2026-12-07T20:44:22Z [INFO] اكتمل تطبيق سياسة الصلاحيات بعد مراجعة Symlinks والعناصر الخاصة.
+2026-12-07T20:44:22Z [INFO] اكتملت تهيئة الحسابات والمجلدات والصلاحيات.
+2026-12-07T20:44:22Z [INFO] البحث والنسخ الاحتياطي وعمليات الملفات والمراقبة متاحة عبر scripts/technova.sh.
+PASS: unified CLI setup completed
+PASS: setup.sh is safe to re-run and preserves existing file content
+PASS: user identity, shell, primary/supplementary groups, Home ownership and department access: it
+PASS: user identity, shell, primary/supplementary groups, Home ownership and department access: hr
+PASS: user identity, shell, primary/supplementary groups, Home ownership and department access: finance
+PASS: user identity, shell, primary/supplementary groups, Home ownership and department access: marketing
+PASS: cross-department isolation and absence of sudo/wheel/adm memberships
+PASS: existing employee with an unapproved supplementary group is rejected
+PASS: department group with an unapproved extra member is rejected
+getfacl: Removing leading '/' from absolute path names
+getfacl: Removing leading '/' from absolute path names
+getfacl: Removing leading '/' from absolute path names
+getfacl: Removing leading '/' from absolute path names
+PASS: SetGID, Default ACL inheritance and 0660 mode verified for all four departments
+PASS: search and file operation workflows
+2026-12-07T20:44:26Z [INFO] نجح فحص SHA-256 وأنواع ومسارات محتويات الأرشيف: technova_finance_20261207T204426Z.tar.gz
+2026-12-07T20:44:26Z [INFO] نجح فحص SHA-256 وأنواع ومسارات محتويات الأرشيف: technova_finance_20261207T204426Z.tar.gz
+2026-12-07T20:44:26Z [INFO] اتعملت الاستعادة في مجلد منفصل ومحمي: /var/tmp/technova-restore/restore-20261207T204426Z
+2026-12-07T20:44:26Z [INFO] راجع المحتويات قبل أي نقل لبيانات التشغيل.
+PASS: Finance backup, SHA-256 verification, isolated restore and byte-for-byte comparison
+PASS: corrupted archive is rejected by SHA-256 verification
+PASS: checksum-valid archive containing a symbolic link is rejected
+PASS: checksum-valid archive containing a hard link is rejected
+PASS: backup creation rejects symbolic links in source data
+PASS: system monitoring script
+PASS: injected module failure returns non-zero and stops Setup before the next module.
+PASS: Setup log records the failure path; no later module ran.
+2026-12-07T20:44:29Z [INFO] نجح فحص SHA-256 وأنواع ومسارات محتويات الأرشيف: technova_finance_20991231T235959Z.tar.gz
+PASS: concurrent Backup publication: exactly one archive won, checksum verified, no temporary files remained
+PASS: concurrent demo-file creation: complete content, approved ownership/mode and no leftover temporary files
+ACCEPTANCE RESULT: PASS
+Evidence: /home/techadmin/Projects/technova-solutions/evidence/ubuntu-acceptance-20261207T204420Z.log

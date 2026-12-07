@@ -1,0 +1,77 @@
+name: Linux project checks
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  shell-validation:
+    name: Bash syntax, functional checks and ShellCheck
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+
+      - name: Run project checks
+        run: REQUIRE_SHELLCHECK=1 bash tests/run.sh
+
+      - name: Build committed project ZIP
+        run: bash scripts/package.sh "$RUNNER_TEMP/technova-solutions.zip"
+
+      - name: Upload project source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: technova-solutions-source-archive
+          path: ${{ runner.temp }}/technova-solutions.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  ubuntu-acceptance:
+    name: Ubuntu 26.04 administrative acceptance
+    runs-on: ubuntu-24.04
+    container:
+      image: ubuntu:26.04
+    timeout-minutes: 15
+    steps:
+      - name: Install runtime and checkout dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install --yes \
+            acl ca-certificates coreutils diffutils findutils git grep gzip \
+            hostname passwd procps sed tar util-linux
+
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Confirm target environment
+        run: |
+          . /etc/os-release
+          test "$ID" = "ubuntu"
+          test "$VERSION_ID" = "26.04"
+          test "$(id -u)" -eq 0
+          printf 'Target: %s\n' "$PRETTY_NAME"
+          uname -a
+
+      - name: Run isolated administrative acceptance tests
+        run: |
+          TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
+
+      - name: Upload Ubuntu acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: technova-ubuntu-26.04-acceptance-evidence
+          path: evidence/ubuntu-acceptance-*.log
+          if-no-files-found: error
+          retention-days: 30
