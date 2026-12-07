@@ -1,77 +1,81 @@
-
 # Test Case Matrix — TechNova Solutions
 
-تاريخ المراجعة: 7 ديسمبر 2026  
-Commit المختبر: e39055712b9b9be31a97337e69bc914ae01914af
+تاريخ آخر مراجعة: 7 ديسمبر 2026  
+Commit المختبر: 5fd1ee711f786b480713fe2ae9e205b8f369e745
 
-## مرجع الحالات
+## تعريف الحالات
 
-- PASS: الاختبار اتنفذ في البيئة المحددة ونتيجته اتراجعت.
-- PARTIAL: فيه جزء اتنفذ، لكن نطاق الاختبار لا يغطي كل المطلوب.
-- NOT EXECUTED: الاختبار لم ينفذ بعد.
-- BLOCKED: محتاج VM أو ملف Rubric غير متاح.
-- FAIL: ظهر فشل فعلي ولم يتم إغلاقه.
+- PASS: نُفذ الاختبار وظهرت النتيجة المتوقعة في البيئة المذكورة.
+- PARTIAL: جزء من المتطلب اجتاز الاختبار وجزء آخر متبقٍ.
+- PENDING: لم يُنفذ بعد.
+- FAIL: فشل فعلي مفتوح.
 
-## Local / Static Tests
+## Local / Static / Functional
 
-| Test ID | الوصف | Expected Result | Actual Result | Status | Evidence |
-|---|---|---|---|---|---|
-| CFG-001 | تحميل إعدادات الأقسام والحسابات | 4 مجموعات و8 حسابات فريدة | الإعدادات اجتازت فحص CI | PASS | Run 47817363163 |
-| SEC-001 | رفض Company Root يساوي / | رفض الإعداد | اترفض | PASS | tests/test_security.sh |
-| SEC-002 | رفض Path Traversal في إعدادات المسارات | رفض الإعداد | اترفض | PASS | tests/test_security.sh |
-| SEC-003 | رفض Symlink في جذر تشغيل حساس | رفض الإعداد | اترفض | PASS | tests/test_security.sh |
-| SEC-004 | رفض تداخل Company وBackup Roots | رفض الإعداد | اترفض | PASS | tests/test_security.sh |
-| SRCH-001 | البحث بجزء من اسم ملف | إظهار التطابق | نجح | PASS | tests/test_search.sh |
-| SRCH-002 | البحث عن امتداد CSV | إظهار ملفات الامتداد | نجح | PASS | tests/test_search.sh |
-| SRCH-003 | البحث عن نص حرفي | إظهار السطر المطابق | نجح | PASS | tests/test_search.sh |
-| SRCH-004 | كشف Missing Path | MISSING عند الغياب | نجح | PASS | tests/test_search.sh |
-| SRCH-005 | رفض Absolute/Traversal/Symlink path | رفض المسارات غير الآمنة | نجح | PASS | tests/test_search.sh |
-| FILE-001 | Create/Copy/Move/Rename/Delete | نجاح العمليات وتنظيف Workspace | نجح | PASS | tests/test_file_operations.sh |
-| MON-001 | Monitoring read-only | CPU/Memory/Disk/Processes | نجح | PASS | tests/test_monitor.sh |
-| CLI-001 | CLI help | عرض الوظائف من غير إجراء إداري | نجح | PASS | tests/test_cli.sh |
-| PKG-001 | إنشاء ZIP | ZIP سليم ويحتوي ملفات المشروع | نجح | PASS | tests/test_package.sh, Run 47817363163 |
-| PKG-002 | سياسة ZIP | لا استبدال ولا Backups/Secrets/.git | نجح | PASS | tests/test_package.sh |
-| STATIC-001 | Bash syntax | كل ملفات Bash سليمة | نجح | PASS | Push + PR CI |
-| STATIC-002 | ShellCheck warning level | لا تحذيرات بمستوى warning | نجح | PASS | Push + PR CI |
+| ID | الاختبار | النتيجة | الحالة |
+|---|---|---|---|
+| CFG-001 | تحميل 4 أقسام و8 حسابات فريدة | اجتاز | PASS |
+| SEC-001 | رفض Company Root يساوي / | اترفض | PASS |
+| SEC-002 | رفض Path Traversal | اترفض | PASS |
+| SEC-003 | رفض Symlink في جذر حساس | اترفض | PASS |
+| SEC-004 | رفض تداخل الجذور | اترفض | PASS |
+| SRCH-001 | البحث بالاسم | اجتاز | PASS |
+| SRCH-002 | البحث بالامتداد | اجتاز | PASS |
+| SRCH-003 | البحث بنص حرفي باستخدام grep | اجتاز | PASS |
+| SRCH-004 | Missing Path | اجتاز | PASS |
+| SRCH-005 | رفض Absolute/Traversal/Symlink paths | اجتاز | PASS |
+| FILE-001 | Create/Copy/Move/Rename/Delete | اجتاز وتنظف Workspace | PASS |
+| MON-001 | Metrics والجلسات والقرص والعمليات واستهلاك الأقسام | اجتاز | PASS |
+| CLI-001 | CLI help دون تنفيذ عملية إدارية | اجتاز | PASS |
+| PKG-001 | إنشاء ZIP وفحص سلامته | اجتاز | PASS |
+| PKG-002 | منع overwrite واستبعاد Runtime/Secrets/.git | اجتاز | PASS |
+| STATIC-001 | bash -n لكل Bash scripts | اجتاز | PASS |
+| STATIC-002 | ShellCheck --severity=warning | لا warnings أو errors | PASS |
 
-## Ubuntu Administrative Acceptance — Container
+الدليل المحلي: bash tests/run.sh، Exit Code 0.
 
-| Test ID | الوصف | Expected Result | Actual Result | Status | Evidence |
-|---|---|---|---|---|---|
-| ENV-001 | التحقق من Ubuntu 26.04.1 AMD64 | Ubuntu 26.04.1 / x86_64 | Container أكد Ubuntu 26.04.1 | PASS — Container | Run 47817363163 |
-| USER-001 | إنشاء 4 Groups و8 Users | الأسماء والتوزيع الصحيح | اجتاز | PASS — Container | Acceptance Artifact |
-| USER-002 | Home/Primary Group/Shell | القيم مطابقة للإعداد | اجتاز | PASS — Container | Acceptance Artifact |
-| USER-003 | منع العضويات الإضافية وsudo/wheel/adm | كل مستخدم في مجموعة القسم فقط | اجتاز | PASS — Container | Acceptance Artifact |
-| USER-004 | تعارض حساب موجود بعضوية إضافية | Setup يرفض الحالة | اجتاز | PASS — Container | Acceptance Artifact |
-| GROUP-001 | مجموعة قسم بها عضو إضافي | Setup يرفض الحالة | اجتاز | PASS — Container | Acceptance Artifact |
-| FS-001 | إنشاء هيكل الأقسام | وجود الأقسام الأربعة | اجتاز | PASS — Container | Acceptance Artifact |
-| FS-002 | Idempotent Setup وحفظ ملف موجود | التشغيل الثاني لا يستبدل محتوى الملف | اجتاز | PASS — Container | Acceptance Artifact |
-| PERM-001 | Owner/Group/Mode | root:department و2770/0660 | اجتاز | PASS — Container | Acceptance Artifact |
-| PERM-002 | SetGID وDefault ACL | ملف جديد يرث المجموعة والوضع | اجتاز للأقسام الأربعة | PASS — Container | Acceptance Artifact |
-| PERM-003 | Cross-department isolation | منع الدخول غير المصرح بين الأقسام | اجتاز | PASS — Container | Acceptance Artifact |
-| BACKUP-001 | Finance Backup وSHA-256 | أرشيف صالح وChecksum صحيح | اجتاز | PASS — Container | Acceptance Artifact |
-| RESTORE-001 | Restore معزول وcmp | الاستعادة منفصلة والملف مطابق | اجتاز | PASS — Container | Acceptance Artifact |
-| BACKUP-002 | رفض Archive تالف | SHA-256/TAR يرفضه | اجتاز | PASS — Container | Acceptance Artifact |
-| BACKUP-003 | رفض Symbolic Link archive | Verify يرفضه | اجتاز | PASS — Container | Acceptance Artifact |
-| BACKUP-004 | رفض Hard Link archive | Verify يرفضه | اجتاز | PASS — Container | Acceptance Artifact |
-| BACKUP-005 | رفض Symlink في مصدر Backup | create يرفضه | اجتاز | PASS — Container | Acceptance Artifact |
-| MON-002 | تشغيل Monitoring في القبول الإداري | انتهاء السكريبت بنجاح | اجتاز | PASS — Container | Acceptance Artifact |
+## Ubuntu 26.04.1 LTS VM Acceptance
 
-## Tests still open
+| ID | الاختبار | النتيجة | الحالة |
+|---|---|---|---|
+| ENV-001 | Ubuntu 26.04.1 وAMD64 | VM hostname technova وx86_64 | PASS |
+| USER-001 | أربع Groups وثمانية Users | اجتاز | PASS |
+| USER-002 | Home/Primary Group/Shell | اجتاز للثمانية | PASS |
+| USER-003 | منع sudo/wheel/adm والعضويات الإضافية | اجتاز | PASS |
+| USER-004 | رفض حساب موجود بعضوية غير معتمدة | اجتاز | PASS |
+| GROUP-001 | رفض عضو إضافي في Group قسم | اجتاز | PASS |
+| FS-001 | بناء الأقسام والملفات | اجتاز | PASS |
+| FS-002 | Setup rerun وحفظ محتوى ملف موجود | اجتاز | PASS |
+| PERM-001 | Owner/Group/Mode | root:department و2770/0660 | PASS |
+| PERM-002 | SetGID وDefault ACL | اجتاز للأقسام الأربعة | PASS |
+| PERM-003 | Cross-department isolation | كل موظف مُنع من الأقسام الثلاثة الأخرى | PASS |
+| BKP-001 | Finance Backup وSHA-256 | اجتاز | PASS |
+| BKP-002 | Restore معزول وcmp | المحتوى المستعاد مطابق للأصل | PASS |
+| BKP-003 | رفض Archive تالف | اجتاز | PASS |
+| BKP-004 | رفض Symlink وHard Link داخل Archive | اجتاز | PASS |
+| BKP-005 | رفض Symlink في مصدر Backup | اجتاز | PASS |
+| MON-002 | System Monitoring | اجتاز | PASS |
+| INT-FAIL-001 | Fault Injection / Fail Fast | Exit Code 42 ولم تعمل الوحدة التالية | PASS |
+| RACE-001 | Backup concurrency | فائز واحد وChecksum سليم | PASS |
+| RACE-002 | File creation concurrency | 8 ملفات كاملة وMode/Owner صحيح | PASS |
 
-| Test ID | الوصف | Expected Result | Actual Result | Status | Evidence |
-|---|---|---|---|---|---|
-| RACE-001 | تشغيل Backup متزامن مرتين بنفس timestamp | نسخة واحدة فقط تُنشر، والتانية ترفض من غير تلف | نسخة واحدة اتنشرت واجتازت Checksum، ولم تتبق ملفات مؤقتة | PASS — Ubuntu Container | Run 47818800573 |
-| RACE-002 | تشغيل إنشاء ملف بيانات متزامن | ملف نهائي كامل، لا overwrite أو ملفات مؤقتة | 8 ملفات اكتملت بملكية وصلاحيات معتمدة | PASS — Ubuntu Container | Run 47818800573 |
-| INT-FAIL-001 | Fault Injection لوحدة Setup أساسية | Setup يرجع non-zero ولا يشغل الوحدة التالية | Exit Code 42 والوحدة التالية لم تعمل | PASS — Ubuntu Container | Run 47818800573 |
-| VM-001 | Ubuntu Server 26.04.1 VM كاملة | نجاح Acceptance على VM مثبتة | لم تنشأ/تختبر في هذه الجلسة | BLOCKED | يتطلب VM فعلية |
-| RUBRIC-001 | مراجعة ورقة التكليف الأصلية وRubric | تتبع كل بند حرفيًا | الملف الأصلي غير متاح | BLOCKED | يلزم ملف الدكتور |
+سجل VM:
+evidence/ubuntu-acceptance-20261207T204420Z.log
 
-## CI Runs
+## GitHub Actions
 
-- Push run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573
-- PR run: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818810209
-- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059007224
-- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47818800573/artifacts/16059038963
+- Push run #40: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448 — SUCCESS.
+- PR run #41: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919989659 — SUCCESS.
+- Source ZIP Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16102908847.
+- Ubuntu Acceptance Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16105720789.
 
-**Important:** Container PASS لا يتحول إلى VM PASS. ولا يتحول Test إلى PASS بمجرد وجود سكريبت.
+## Manual Academic Demonstrations Still Pending
+
+| ID | السيناريو | الحالة |
+|---|---|---|
+| MAN-001 | إنشاء حساب موظف عرض مؤقت، إسناد Primary Group، Home 0700، واختبار السماح والمنع | PENDING |
+| MAN-002 | إنشاء ملف اصطناعي في قسم غير صحيح، العثور عليه بـfind، نقله للمكان الصحيح، تعديل group/mode، ومقارنة المحتوى | PENDING |
+| EVD-001 | Screenshots أصلية من نافذة Ubuntu VM | PENDING |
+| DEF-001 | شرح وتنفيذ وتعديل مستقل أثناء المناقشة | تقييم فردي — غير آلي |
+
+الاختبارات الآلية اجتازت؛ البنود اليدوية لا تُعلن PASS قبل تنفيذها وحفظ دليلها.
