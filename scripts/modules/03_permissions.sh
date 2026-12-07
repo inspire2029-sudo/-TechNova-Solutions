@@ -6,13 +6,17 @@ load_config
 require_root
 require_ubuntu_target
 for cmd in find chown chmod setfacl getfacl; do require_command "$cmd"; done
-[[ -d "$COMPANY_ROOT" ]] || die "هيكل الشركة مش موجود. شغّل وحدة إدارة الملفات الأول."
+[[ -d "$COMPANY_ROOT" && ! -L "$COMPANY_ROOT" ]] || die "مسار الشركة مش موجود أو غير آمن."
+
 chown root:root "$COMPANY_ROOT"
 chmod 0711 "$COMPANY_ROOT"
+
 for department in "${DEPARTMENTS[@]}"; do
   department_path="$COMPANY_ROOT/$department"
-  [[ -d "$department_path" ]] || die "مجلد القسم مش موجود: $department_path"
-  [[ ! -L "$department_path" ]] || die "مجلد القسم لا يمكن يكون Symbolic Link: $department_path"
+  [[ -d "$department_path" && ! -L "$department_path" ]] || die "مجلد القسم مش موجود أو غير آمن: $department_path"
+  symlink_path="$(find "$department_path" -xdev -type l -print -quit)"
+  [[ -z "$symlink_path" ]] || die "اتوجد Symbolic Link جوه القسم؛ وقفنا عشان مانطبّقش chown أو chmod على هيكل غير موثوق: $symlink_path"
+
   find "$department_path" -xdev -type d -exec chown "root:$department" -- {} +
   find "$department_path" -xdev -type f -exec chown "root:$department" -- {} +
   find "$department_path" -xdev -type d -exec chmod 2770 -- {} +

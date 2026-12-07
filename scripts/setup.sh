@@ -6,7 +6,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 load_config
 require_root
 require_ubuntu_target
-for cmd in date tee install getent groupadd useradd usermod id passwd find chown chmod setfacl getfacl; do require_command "$cmd"; done
+for cmd in date tee install getent groupadd useradd usermod id passwd cut find chown chmod setfacl getfacl; do require_command "$cmd"; done
 install -d -m 0750 -o root -g root -- "$LOG_ROOT"
 exec > >(tee -a "$LOG_ROOT/setup.log") 2>&1
 log INFO "بدء إعداد TechNova Solutions على Ubuntu 26.04 LTS."

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-source "$PROJECT_ROOT/config/company.conf"
+source "$PROJECT_ROOT/scripts/lib/common.sh"
+load_config
 
 fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 [[ "$COMPANY_NAME" == "TechNova Solutions" ]] || fail "اسم الشركة غير مطابق."
@@ -11,13 +12,10 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 [[ "${DEPARTMENT_USERS[finance]}" == "aya ahmed" ]] || fail "توزيع Finance غير صحيح."
 [[ "${DEPARTMENT_USERS[marketing]}" == "adham yahya" ]] || fail "توزيع Marketing غير صحيح."
 [[ "${#USER_FULL_NAMES[@]}" -eq 8 ]] || fail "عدد أسماء الموظفين مش ثمانية."
-
 all_users=""
 for dept in "${DEPARTMENTS[@]}"; do
-  for username in ${DEPARTMENT_USERS[$dept]}; do
-    all_users+=" $username"
-  done
+  for username in ${DEPARTMENT_USERS[$dept]}; do all_users+=" $username"; done
 done
 [[ "$(wc -w <<< "$all_users")" -eq 8 ]] || fail "عدد حسابات الموظفين مش ثمانية."
 [[ "$(tr ' ' '\n' <<< "$all_users" | sort -u | wc -l)" -eq 8 ]] || fail "فيه اسم مستخدم مكرر."
-printf 'PASS: configuration contains four departments and eight unique users.\n'
+printf 'PASS: configuration load, four departments and eight unique users.\n'
