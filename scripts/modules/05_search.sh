@@ -62,7 +62,8 @@ case "$action" in
     ;;
   extension)
     [[ "$#" -eq 1 ]] || die "اكتب امتدادًا واحدًا فقط."
-    extension="\${1#.}"
+    extension="$1"
+extension="${extension#.}"
     [[ "$extension" =~ ^[A-Za-z0-9][A-Za-z0-9._+-]*$ ]] ||
       die "اكتب امتدادًا صالحًا، زي csv أو .csv."
     matches="$(find "$department_path" -xdev -type f -iname "*.$extension" -print)"
