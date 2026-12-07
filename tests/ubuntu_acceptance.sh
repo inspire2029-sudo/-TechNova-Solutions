@@ -175,8 +175,9 @@ pass "Finance backup, SHA-256 verification, isolated restore and byte-for-byte c
 # A corrupted copy must be rejected without modifying the genuine archive.
 sleep 1
 corrupt_name="technova_finance_$(date -u '+%Y%m%dT%H%M%SZ').tar.gz"
-collision_archive="$BACKUP_ROOT/$corrupt_name"
-[[ ! -e "$collision_archive" && ! -L "$collision_archive" && ! -e "$collision_archive.sha256" && ! -L "$collision_archive.sha256" ]] || fail "corruption probe archive or checksum path already exists."
+probe_archive_path="$BACKUP_ROOT/$corrupt_name"
+[[ ! -e "$probe_archive_path" && ! -L "$probe_archive_path" && ! -e "$probe_archive_path.sha256" && ! -L "$probe_archive_path.sha256" ]] || fail "corruption probe archive or checksum path already exists."
+collision_archive="$probe_archive_path"
 cp -- "$archive_path" "$collision_archive"
 original_hash="$(sha256sum -- "$archive_path")"
 original_hash="${original_hash%% *}"
@@ -191,8 +192,9 @@ pass "corrupted archive is rejected by SHA-256 verification"
 
 # A structurally checksum-valid archive containing a symbolic link must be rejected.
 malicious_name="technova_it_20991231T235957Z.tar.gz"
-malicious_archive="$BACKUP_ROOT/$malicious_name"
-[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" && ! -e "$malicious_archive.sha256" && ! -L "$malicious_archive.sha256" ]] || fail "malicious archive probe name already exists."
+probe_archive_path="$BACKUP_ROOT/$malicious_name"
+[[ ! -e "$probe_archive_path" && ! -L "$probe_archive_path" && ! -e "$probe_archive_path.sha256" && ! -L "$probe_archive_path.sha256" ]] || fail "malicious archive probe name or checksum already exists."
+malicious_archive="$probe_archive_path"
 malicious_workspace="$(mktemp -d "$PROJECT_ROOT/.archive-link-probe.XXXXXX")"
 mkdir -m 0700 "$malicious_workspace/it"
 ln -s /etc/passwd "$malicious_workspace/it/pivot"
@@ -209,11 +211,12 @@ pass "checksum-valid archive containing a symbolic link is rejected"
 
 # A checksum-valid archive containing a hard link must also be rejected.
 malicious_name="technova_it_20991231T235958Z.tar.gz"
-malicious_archive="$BACKUP_ROOT/$malicious_name"
-[[ ! -e "$malicious_archive" && ! -L "$malicious_archive" && ! -e "$malicious_archive.sha256" && ! -L "$malicious_archive.sha256" ]] || fail "hard-link archive probe name already exists."
+probe_archive_path="$BACKUP_ROOT/$malicious_name"
+[[ ! -e "$probe_archive_path" && ! -L "$probe_archive_path" && ! -e "$probe_archive_path.sha256" && ! -L "$probe_archive_path.sha256" ]] || fail "hard-link archive probe name or checksum already exists."
+malicious_archive="$probe_archive_path"
 malicious_workspace="$(mktemp -d "$PROJECT_ROOT/.archive-hardlink-probe.XXXXXX")"
 mkdir -m 0700 "$malicious_workspace/it"
-printf '%s\\n' 'hard-link target' > "$malicious_workspace/it/source"
+printf '%s\n' 'hard-link target' > "$malicious_workspace/it/source"
 ln -- "$malicious_workspace/it/source" "$malicious_workspace/it/alias"
 tar --create --gzip --file="$malicious_archive" --directory="$malicious_workspace" -- it
 (cd "$BACKUP_ROOT" && sha256sum -- "$malicious_name" > "$malicious_name.sha256")
@@ -227,9 +230,10 @@ malicious_workspace=""
 pass "checksum-valid archive containing a hard link is rejected"
 
 # Creating a backup with a symbolic link in its source tree must fail closed.
-symlink_probe="$COMPANY_ROOT/it/.acceptance-symlink-probe"
-[[ ! -e "$symlink_probe" && ! -L "$symlink_probe" ]] || fail "source symlink probe path already exists."
-ln -s /etc/passwd "$symlink_probe"
+probe_symlink_path="$COMPANY_ROOT/it/.acceptance-symlink-probe"
+[[ ! -e "$probe_symlink_path" && ! -L "$probe_symlink_path" ]] || fail "source symlink probe path already exists."
+ln -s /etc/passwd "$probe_symlink_path"
+symlink_probe="$probe_symlink_path"
 if bash "$PROJECT_ROOT/scripts/technova.sh" backup create it >/dev/null 2>&1; then
   fail "Backup accepted a source tree containing a symbolic link."
 fi
