@@ -2,10 +2,10 @@
 
 ## 1. النسخة والبيئة المرجعية
 
-- آخر Commit تم اختباره: 5fd1ee711f786b480713fe2ae9e205b8f369e745.
+- آخر Commit تنفيذ/أدلة اجتاز CI: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
 - التاريخ: 7 ديسمبر 2026.
 - بيئة VM المحلية: Ubuntu 26.04.1 LTS، hostname technova، AMD64/x86_64، Kernel 7.0.0-48-generic.
-- CI يستخدم Ubuntu 26.04.1 Container لاختبار القبول، بالإضافة إلى Ubuntu runner لاختبارات Bash والوظائف وShellCheck.
+- CI يتضمن وظيفة قبول إدارية على Ubuntu 26.04، بالإضافة إلى اختبارات Bash والوظائف وShellCheck. إصدار الـVM المحلية موثق بصورة البيئة `evidence/screenshots/01-ubuntu-environment.png`.
 - Container acceptance وVM acceptance دليلان منفصلان؛ لا يتم استبدال أحدهما بالآخر.
 
 ## 2. النتائج الحالية
@@ -55,19 +55,19 @@ Evidence: evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ## 5. GitHub Actions
 
-Push run #40:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448
+Push run #44:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025
 
-PR run #41:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919989659
+PR run #45:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934634849
 
 النتيجة في التشغيلين: الوظيفتان التاليتان انتهتا SUCCESS:
 - Bash syntax, functional checks and ShellCheck.
 - Ubuntu 26.04 administrative acceptance.
 
 Artifacts:
-- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16102908847
-- Ubuntu Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16105720789
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220
+- Ubuntu Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245
 
 تنتهي صلاحية Artifacts في 6 يناير 2027 حسب إعداد الاحتفاظ لمدة 30 يومًا.
 
@@ -75,12 +75,12 @@ Artifacts:
 
 | ID | العمل | الحالة |
 |---|---|---|
-| MAN-01 | تنفيذ عرض إضافة موظف جديد وتعيين صلاحياته | PENDING |
-| MAN-02 | تنفيذ عرض العثور على ملف اصطناعي في مسار خاطئ واستعادته للمكان الصحيح | PENDING |
-| EVD-01 | التقاط Screenshots أصلية من نافذة SSH التي تعرض Ubuntu VM | PENDING |
+| MAN-01 | إضافة موظف IT مؤقت، والتحقق من IT access وFinance denial ثم حذف الحساب والـHome | PASS — screenshots 07 + supplementary cleanup |
+| MAN-02 | العثور على الملف التجريبي ونقله إلى قسم IT والتحقق من المحتوى والوجهة | PASS — screenshot 08 |
+| EVD-01 | التقاط وفهرسة ورفع صور Ubuntu VM الأصلية | PASS — 8 primary + 3 supplementary PNGs |
 | DEF-01 | تدريب كل عضو على تنفيذ الأوامر وشرح وتعديل السكريبتات | مسؤولية فريق المشروع |
 
-لا يوجد ادعاء بأن الصور قد تم التقاطها؛ مجلد evidence/screenshots يحتوي تعليمات التسمية فقط حتى إضافة الصور الفعلية.
+الصور الفعلية موجودة في `evidence/screenshots/`: 8 صور أساسية و3 صور تكميلية ملتقطة من نافذة Ubuntu VM، بما فيها دليل بيئة التشغيل، وOnboarding/cleanup، واستعادة الملف التجريبي. فهرسها: `evidence/screenshots/README.md`.
 
 ## 7. سياسة إعلان PASS
 
