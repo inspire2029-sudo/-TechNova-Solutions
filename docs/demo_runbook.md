@@ -119,3 +119,13 @@ sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 - ليه مندمجناش الـPR في `main`؟ عشان مراجعة النسخة النهائية تسبق اعتمادها.
 
 كل نتيجة عملية في المناقشة لازم تكون من الـVM الفعلية، مش من النصوص الموجودة في الدليل.
+
+
+## عرض البحث الموسع وحزمة المصدر
+
+~~~bash
+bash scripts/technova.sh search extension it .csv
+bash scripts/technova.sh search missing hr records/missing.csv
+~~~
+
+من Fedora، بعد حفظ التغييرات في Commit، شغّلي bash scripts/package.sh لإنشاء Source ZIP. ما تعرضيش ZIP على إنه Evidence لتشغيل Ubuntu VM؛ ده أرشيف للكود والمستندات المتتبعة فقط.

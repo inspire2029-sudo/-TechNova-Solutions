@@ -8,6 +8,7 @@ id_rsa
 id_ed25519
 
 # Runtime data and generated backups
+*.zip
 /var/
 backups/
 restore/

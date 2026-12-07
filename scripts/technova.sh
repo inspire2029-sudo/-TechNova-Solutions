@@ -13,7 +13,9 @@ TechNova Solutions — command interface
 Usage:
   bash scripts/technova.sh setup
   bash scripts/technova.sh search files DEPARTMENT NAME_FRAGMENT
+  bash scripts/technova.sh search extension DEPARTMENT EXTENSION
   bash scripts/technova.sh search text DEPARTMENT LITERAL_TEXT
+  bash scripts/technova.sh search missing DEPARTMENT RELATIVE_PATH
   bash scripts/technova.sh files demo
   sudo bash scripts/technova.sh backup create [DEPARTMENT|all]
   sudo bash scripts/technova.sh backup list

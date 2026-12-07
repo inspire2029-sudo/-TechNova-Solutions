@@ -116,3 +116,14 @@
 - Push Artifact: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133/artifacts/16056766221
 
 الاختبار الإداري داخل Container لا يحل محل VM كاملة ولا يثبت المطابقة مع Rubric غير متاح.
+
+
+## 6. توسيع البحث وحزمة التسليم
+
+| ID | المتطلب | التنفيذ المسؤول | الاختبار/الدليل | الحالة قبل CI الجديد |
+|---|---|---|---|---|
+| SRCH-03 | البحث عن الملفات حسب الامتداد | scripts/modules/05_search.sh extension | TC-SRCH-03 في tests/test_search.sh وUbuntu acceptance | IMPLEMENTED / NOT EXECUTED |
+| SRCH-04 | تحديد مسار ملف مفقود ورفض المسارات غير الآمنة | scripts/modules/05_search.sh missing | TC-SRCH-04 في tests/test_search.sh وUbuntu acceptance | IMPLEMENTED / NOT EXECUTED |
+| PKG-01 | تجهيز ZIP صالح من ملفات المشروع المتتبعة | scripts/package.sh | TC-PKG-01 في tests/test_package.sh | IMPLEMENTED / NOT EXECUTED |
+| PKG-02 | عدم استبدال ZIP موجود وعدم تضمين Backups/Secrets | scripts/package.sh و.gitignore | TC-PKG-02 في tests/test_package.sh | IMPLEMENTED / NOT EXECUTED |
+| PKG-03 | توفير ZIP كـCI Artifact | .github/workflows/ci.yml | Artifact technova-solutions-source-archive | IMPLEMENTED / NOT EXECUTED |

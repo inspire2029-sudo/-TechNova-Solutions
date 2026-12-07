@@ -73,7 +73,7 @@ TechNova Solutions شركة افتراضية فيها IT وHR وFinance وMarket
 
 ## 8. البحث والنسخ الاحتياطي والاستعادة
 
-الوحدة scripts/modules/05_search.sh بتستخدم find للبحث في أسماء الملفات وأجزائها، وgrep --recursive --fixed-strings للبحث عن نص حرفي. الاختبارات بتغطي اسم ملف وامتداد CSV والنص وغياب النتائج والقسم غير المعتمد.
+الوحدة scripts/modules/05_search.sh بتستخدم find للبحث في أسماء الملفات والامتدادات، وgrep --recursive --fixed-strings للبحث عن نص حرفي. أمر missing بيتحقق من غياب مسار نسبي متوقع، ويرفض المسارات المطلقة وPath Traversal والـSymbolic Links. الاختبارات بتغطي الاسم والامتداد والنص وغياب الملفات والمسارات غير الآمنة.
 
 الوحدة scripts/modules/04_backup.sh بتدعم أرشيف tar.gz لقسم واحد أو لكل الأقسام. النسخة بتتعمل في مساحة مؤقتة محمية، وبتتراجع قبل النشر. SHA-256 بيتحسب ويتخزن في ملف مستقل، والاسم النهائي ما بيتستبدلش لو موجود.
 
@@ -190,3 +190,10 @@ scripts/technova.sh بيوفر مدخلًا موحدًا لـsetup والبحث 
 - https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47812598133/artifacts/16056766221
 
 النتيجة دي لسه خاصة بـUbuntu 26.04.1 Container. ما زال اعتماد VM، واختبار التزامن وFault Injection، ومراجعة Rubric الدكتور، وScreenshots/ZIP النهائي مطلوبين.
+
+
+## ملحق: حزمة التسليم ZIP
+
+scripts/package.sh بيجهز ZIP من الملفات المتتبعة في آخر Commit باستخدام git archive. قبل الإنشاء بيتأكد إن مفيش تعديلات tracked أو Staged غير محفوظة، وبيتحقق من سلامة ZIP باستخدام Python zipfile، ويرفض استبدال ملف موجود. الاختبار tests/test_package.sh بيراجع وجود ملفات المشروع الأساسية واستبعاد Backups والملفات الحساسة، وبيختبر رفض الكتابة فوق Archive موجود. GitHub Actions بيرفع نفس النسخة كـArtifact باسم technova-solutions-source-archive.
+
+الحزمة دي Source Archive للـCommit؛ مش بتضمّن ملفات Evidence محلية غير متتبعة أو Screenshots من VM غير موجودة داخل Git.

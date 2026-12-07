@@ -51,3 +51,30 @@ sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
 ## التحدي 7: أرشيف تالف أو يحتوي على Symlink
 
 اختبار القبول بيصنع نسخة Backup تالفة وأرشيفًا تجريبيًا يحتوي على Symlink، وبيتأكد إن Verify بيرفضهم. السيناريو ده بيختبر سلامة المدخلات قبل Restore، ومش معناه إن أي أرشيف مجهول المصدر آمن لمجرد إن اسمه صحيح.
+
+
+## التحدي 8: تحديد امتداد الملفات
+
+~~~bash
+bash scripts/technova.sh search extension it .csv
+~~~
+
+المطلوب إظهار ملفات CSV العادية داخل IT فقط. لو مفيش نتيجة، الأمر بيرجع Exit Code غير صفر.
+
+## التحدي 9: اكتشاف ملف مفقود
+
+~~~bash
+bash scripts/technova.sh search missing hr records/missing.csv
+~~~
+
+لو الملف مش موجود، الناتج بيبدأ بـ MISSING وExit Code يساوي صفر. لو الملف موجود، أو المسار مطلق، أو فيه ..، أو بيمر من Symbolic Link، العملية بتترفض.
+
+## التحدي 10: تجهيز ZIP للتسليم
+
+من Fedora وبعد Commit:
+
+~~~bash
+bash scripts/package.sh
+~~~
+
+الحزمة بتتعمل من آخر Commit فقط، وبتتحقق بـPython zipfile. ما بتستبدلش ملف موجود، وما بتضمّنش ملفات Runtime أو Backups.

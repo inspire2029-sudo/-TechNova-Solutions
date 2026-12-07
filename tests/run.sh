@@ -17,9 +17,11 @@ printf '\n%s\n' '[5/8] File operations tests'
 bash tests/test_file_operations.sh
 printf '\n%s\n' '[6/8] System monitoring tests'
 bash tests/test_monitor.sh
-printf '\n%s\n' '[7/8] Unified CLI smoke test'
+printf '\n%s\n' '[7/9] Unified CLI smoke test'
 bash tests/test_cli.sh
-printf '\n%s\n' '[8/8] ShellCheck'
+printf '\n%s\n' '[8/9] Repository ZIP packaging test'
+bash tests/test_package.sh
+printf '\n%s\n' '[9/9] ShellCheck'
 if command -v shellcheck >/dev/null 2>&1; then
   find scripts tests -type f -name '*.sh' -print0 | xargs -0 shellcheck --severity=warning
 else

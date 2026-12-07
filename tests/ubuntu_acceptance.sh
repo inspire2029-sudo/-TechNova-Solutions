@@ -139,7 +139,9 @@ done
 pass "SetGID, Default ACL inheritance and 0660 mode verified for all four departments"
 
 bash "$PROJECT_ROOT/scripts/technova.sh" search files it inventory >/dev/null
+bash "$PROJECT_ROOT/scripts/technova.sh" search extension it .csv >/dev/null
 bash "$PROJECT_ROOT/scripts/technova.sh" search text finance budget >/dev/null
+bash "$PROJECT_ROOT/scripts/technova.sh" search missing hr records/expected-missing.csv >/dev/null
 bash "$PROJECT_ROOT/scripts/technova.sh" files demo >/dev/null
 pass "search and file operation workflows"
 

@@ -26,6 +26,17 @@ jobs:
       - name: Run project checks
         run: REQUIRE_SHELLCHECK=1 bash tests/run.sh
 
+      - name: Build committed project ZIP
+        run: bash scripts/package.sh "$RUNNER_TEMP/technova-solutions.zip"
+
+      - name: Upload project source archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: technova-solutions-source-archive
+          path: ${{ runner.temp }}/technova-solutions.zip
+          if-no-files-found: error
+          retention-days: 30
+
   ubuntu-acceptance:
     name: Ubuntu 26.04 administrative acceptance
     runs-on: ubuntu-24.04

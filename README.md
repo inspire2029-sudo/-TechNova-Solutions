@@ -58,7 +58,9 @@ sudo bash scripts/technova.sh setup
 
 ```bash
 bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search extension it .csv
 bash scripts/technova.sh search text finance budget
+bash scripts/technova.sh search missing hr records/missing-file.csv
 bash scripts/technova.sh files demo
 sudo bash scripts/technova.sh backup create finance
 sudo bash scripts/technova.sh backup list
@@ -133,3 +135,23 @@ Commit الحالي على فرع التطوير اجتاز Push CI وPR CI بت
 Commit `5505135fc52ac027726fa0b4a037507962629a9e` اجتاز Push وPR CI بتاريخ 7 ديسمبر 2026، بما يشمل ShellCheck واختبار القبول داخل Ubuntu 26.04.1 Container واختبارات تعارض العضويات ورفض Hard Link archive.
 
 راجع روابط التشغيل والقيود المتبقية في `docs/testing_qa.md` و`docs/requirements_traceability.md`. اختبار Ubuntu Server VM وملف التكليف الأصلي وRubric الدكتور لسه مطلوبين قبل التسليم النهائي.
+
+
+## البحث عن الملفات المفقودة
+
+~~~bash
+bash scripts/technova.sh search extension it .csv
+bash scripts/technova.sh search missing hr records/missing-file.csv
+~~~
+
+أمر missing بياخد مسارًا نسبيًا داخل القسم ويعلن MISSING لما الملف غير موجود. بيرفض المسارات المطلقة وPath Traversal وأي جزء بيمر من خلال Symbolic Link.
+
+## تجهيز حزمة ZIP
+
+بعد Commit للتعديلات، تقدري تجهزي نسخة من الملفات المتتبعة في Git من Fedora:
+
+~~~bash
+bash scripts/package.sh
+~~~
+
+السكريبت بيتأكد إن مفيش تعديلات tracked غير محفوظة، وبيختبر سلامة ZIP، ومش بيستبدل ملف موجود. GitHub Actions بينتج كمان Artifact باسم technova-solutions-source-archive من آخر Commit ناجح. الحزمة بتحتوي على ملفات المصدر الملتزم بها فقط، ومش بتضمّن Backup Archives أو أسرار أو ملفات تشغيل محلية.

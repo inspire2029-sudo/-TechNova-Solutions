@@ -142,3 +142,15 @@ GitHub Actions run `47790049149` على Commit `d704503e4146c9ed9c0a8fe4360e02c1
 الاختبار ده يثبت الحالات دي في Ubuntu Container. لسه مش دليلًا على Ubuntu Server VM.
 
 **المتبقي غير المنفذ:** اختبار سباق متزامن متعمد بين عمليتي Backup/إنشاء ملف، واختبار Fault Injection لوحدة أساسية تفشل، واختبار Ubuntu Server VM، وملف التكليف الأصلي وRubric الدكتور، وScreenshots/ZIP النهائية.
+
+
+## 8. اختبارات البحث والتغليف المضافة
+
+| Test ID | الوصف | Expected Result | Status قبل CI الجديد | Evidence |
+|---|---|---|---|---|
+| TC-SRCH-03 | البحث حسب امتداد محدد | إظهار ملفات القسم المطابقة للامتداد فقط | NOT EXECUTED | tests/test_search.sh |
+| TC-SRCH-04 | التحقق من غياب ملف متوقع | MISSING مع Exit Code 0 عند الغياب، ورفض المسار غير الآمن | NOT EXECUTED | tests/test_search.sh |
+| TC-PKG-01 | إنشاء ZIP من Git HEAD | Archive صالح ويحتوي ملفات المشروع المطلوبة | NOT EXECUTED | tests/test_package.sh |
+| TC-PKG-02 | منع استبدال ZIP موجود واستبعاد Backups | رفض الاستبدال وعدم تضمين Runtime archives | NOT EXECUTED | tests/test_package.sh |
+
+بعد تشغيل CI على Commit الإصلاحات، اتحدث الحالات دي حسب الـLogs الفعلية. الـZIP المرفوع في GitHub Actions Artifact هو نسخة مصدرية من Commit محدد، مش بديل عن Evidence الـVM المحلية.

@@ -73,7 +73,9 @@ sudo passwd yahya
 
 ```bash
 bash scripts/technova.sh search files it inventory
+bash scripts/technova.sh search extension it .csv
 bash scripts/technova.sh search text finance budget
+bash scripts/technova.sh search missing hr records/missing-file.csv
 bash scripts/technova.sh files demo
 sudo bash scripts/technova.sh backup create finance
 sudo bash scripts/technova.sh backup list
@@ -110,3 +112,16 @@ sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 ## 10. تنظيف بيئة التجربة
 
 مفيش سكريبت إزالة تلقائي. حذف الحسابات أو المجموعات ممكن يزيل بيانات خارج نطاق المشروع. بعد المناقشة، ارجعي إلى Snapshot نظيف أو احذفي الـVM نفسها بعد مراجعة أي بيانات مطلوب الاحتفاظ بيها.
+
+
+## 11. تجهيز ZIP من Fedora
+
+بعد ما التعديلات تكون محفوظة في Commit والـWorking Tree نظيف:
+
+~~~bash
+bash scripts/package.sh
+~~~
+
+السكريبت بيعمل Archive من Git HEAD، وبيتحقق من سلامة الملف، وبيمنع استبدال ZIP موجود. الاختبار الآمن tests/test_package.sh بيراجع المحتويات وسياسة الاستبعاد. GitHub Actions كمان بيرفع Source ZIP كـArtifact بعد نجاح الاختبارات وShellCheck.
+
+ده إجراء تغليف للملفات المتتبعة في Git؛ ما بيضيفش Evidence محلية غير محفوظة أو ملفات Backup Runtime. أي Evidence من Ubuntu VM لازم تتراجع وتتضاف للمستودع بصورة مقصودة قبل إعداد حزمة التسليم.
