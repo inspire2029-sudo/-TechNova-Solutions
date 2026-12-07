@@ -2,20 +2,20 @@
 set -Eeuo pipefail
 PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
-printf '%s\n' '[1/8] Bash syntax validation'
+printf '%s\n' '[1/9] Bash syntax validation'
 while IFS= read -r -d '' script; do
   bash -n "$script"
   printf 'PASS: %s\n' "$script"
 done < <(find scripts tests -type f -name '*.sh' -print0)
-printf '\n%s\n' '[2/8] Configuration tests'
+printf '\n%s\n' '[2/9] Configuration tests'
 bash tests/test_config.sh
-printf '\n%s\n' '[3/8] Security configuration tests'
+printf '\n%s\n' '[3/9] Security configuration tests'
 bash tests/test_security.sh
-printf '\n%s\n' '[4/8] Search module tests'
+printf '\n%s\n' '[4/9] Search module tests'
 bash tests/test_search.sh
-printf '\n%s\n' '[5/8] File operations tests'
+printf '\n%s\n' '[5/9] File operations tests'
 bash tests/test_file_operations.sh
-printf '\n%s\n' '[6/8] System monitoring tests'
+printf '\n%s\n' '[6/9] System monitoring tests'
 bash tests/test_monitor.sh
 printf '\n%s\n' '[7/9] Unified CLI smoke test'
 bash tests/test_cli.sh
