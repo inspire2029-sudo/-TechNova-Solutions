@@ -2,17 +2,17 @@
 
 مشروع إدارة بيئة شركة افتراضية على Ubuntu Linux، ضمن تكليف Linux لطلاب IT — المستوى الثاني، جامعة برج العرب التكنولوجية.
 
-> **الحالة الحالية:** التنفيذ والاختبارات التقنية الأساسية اجتازت التحقق المحلي وGitHub Actions. Pull Request رقم 1 ما زال Draft وغير مدموج في main. توجد عناصر عرض وتسليم أكاديمي موضحة في قسم المتبقي.
+> **الحالة الحالية:** التنفيذ والاختبارات التقنية وأدلة العرض المصورة اكتملت واجتازت التحقق المحلي وGitHub Actions. Pull Request رقم 1 ما زال Draft ومفتوحًا للمراجعة، ولم يُدمج في `main`.
 
 ## آخر نسخة تم التحقق منها
 
 - Branch: feat/technova-implementation
-- Commit: 5fd1ee711f786b480713fe2ae9e205b8f369e745
+- Commit الأدلة المصورة: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
 - بيئة التشغيل الفعلية: Ubuntu 26.04.1 LTS VM، hostname: technova، AMD64/x86_64.
 - Kernel في سجل القبول: 7.0.0-48-generic.
 - Ubuntu Acceptance المحلي: ACCEPTANCE RESULT: PASS.
 - Safe local test suite: Exit Code 0.
-- Push CI run #40 وPR CI run #41: كل الوظائف نجحت.
+- Push CI run #44 وPR CI run #45 على Commit الأدلة: كل الوظائف نجحت.
 - Pull Request: https://github.com/inspire2029-sudo/-TechNova-Solutions/pull/1
 
 ## الأقسام والحسابات
@@ -139,23 +139,31 @@ evidence/ubuntu-acceptance-20261207T204420Z.log
 
 ## أدلة GitHub Actions
 
-Push checks — run 47919976448:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448
+Push checks — run #44:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025
 
-Pull Request checks — run 47919989659:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919989659
+Pull Request checks — run #45:
+https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934634849
 
 Artifacts:
-- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16102908847
-- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47919976448/artifacts/16105720789
+- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220
+- Ubuntu acceptance evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245
 
-## المتبقي قبل التسليم الأكاديمي
+## أدلة الصور العملية
 
-1. تنفيذ وتوثيق سيناريو إضافة موظف جديد وتعيين مجموعة القسم والصلاحيات، ثم حذف حساب العرض المؤقت.
-2. تنفيذ وتوثيق سيناريو العثور على ملف في مجلد غير صحيح ونقله للموقع الصحيح، مع مقارنة المحتوى.
-3. التقاط Screenshots أصلية من نافذة جلسة Ubuntu VM وحفظها تحت evidence/screenshots/.
-4. مراجعة الصور والسجلات للتأكد من عدم ظهور كلمات مرور أو Tokens أو بيانات شخصية.
-5. التأكد من أن عدد أعضاء الفريق لا يتجاوز خمسة، والاستعداد للأسئلة الفردية.
+تم التقاط **8 صور أساسية و3 صور تكميلية** من نافذة جلسة Ubuntu VM، وحُفظت في `evidence/screenshots/`. فهرس الصور ووصف كل ملف موجود في [Screenshot Evidence README](evidence/screenshots/README.md).
+
+- `07-new-employee-onboarding.png` يثبت إنشاء الموظف المؤقت والتحقق من وصوله إلى قسم IT ومنع وصوله إلى Finance.
+- `supplementary/07-employee-cleanup.png` يثبت حذف الحساب المؤقت ومجلده المنزلي.
+- `08-misplaced-file-recovery.png` يثبت العثور على الملف التجريبي ونقله إلى القسم الصحيح والتحقق من المحتوى والوجهة.
+- `01-ubuntu-environment.png` يثبت إصدار Ubuntu الفعلي واسم المضيف والمعمارية والـKernel.
+
+## حالة التسليم الأكاديمي
+
+- سيناريو إضافة موظف جديد وتعيين مجموعته وصلاحياته وتنظيف حساب العرض: مكتمل وموثق بالصور.
+- سيناريو العثور على ملف تجريبي في مسار خاطئ ونقله إلى الوجهة الصحيحة والتحقق من محتواه: مكتمل وموثق بالصورة.
+- التقاط صور Ubuntu VM وفهرستها وإضافتها إلى Git: مكتمل.
+- يظل على كل عضو مراجعة الأوامر والسكريبتات والاستعداد للمناقشة الفردية، وعلى الفريق التأكد من استيفاء شرط عدد الأعضاء في التكليف. هذه مسؤوليات استعداد أكاديمي وليست عناصر تنفيذ برمجي متبقية.
 
 ## حدود الأمان
 
