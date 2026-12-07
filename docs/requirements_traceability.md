@@ -42,9 +42,9 @@
 
 | ID | التحدي | Evidence الحالية | الحالة |
 |---|---|---|---|
-| CH-01 | إنشاء حساب موظف جديد وتعيين الصلاحيات | خطوات آمنة مضافة في docs/practical_challenges.md؛ لم يُسجل تنفيذها بعد | PENDING DEMO |
+| CH-01 | إنشاء حساب موظف جديد وتعيين الصلاحيات | `07-new-employee-onboarding.png`؛ حذف حساب العرض ومجلده في `supplementary/07-employee-cleanup.png` | PASS — VM screenshot evidence |
 | CH-02 | منع وصول غير مصرح لملفات قسم سري | عزل الأقسام الثلاثة الأخرى لكل موظف من الموظفين الثمانية | PASS — VM Acceptance |
-| CH-03 | العثور على ملف في مسار خاطئ واستعادته لمكانه | سيناريو ملف اصطناعي وخطوات نقله وإجراء cmp موثقة؛ التنفيذ المصور متبقٍ | PENDING DEMO |
+| CH-03 | العثور على ملف في مسار خاطئ واستعادته لمكانه | `08-misplaced-file-recovery.png`؛ العثور والنقل والتحقق من المحتوى والوجهة | PASS — VM screenshot evidence |
 | CH-04 | Finance Department Backup | Backup/Verify/Restore ومقارنة بايتية ناجحة | PASS — VM Acceptance |
 | CH-05 | تحديد المجلدات الأعلى استهلاكًا | du وsort وتقرير استخدام الأقسام الأربعة | PASS — VM |
 
@@ -55,7 +55,7 @@
 | Ubuntu environment configured | Ubuntu 26.04.1 LTS VM | PASS |
 | الحسابات والمجموعات والمجلدات والصلاحيات | إعداد النظام وسجل القبول | PASS |
 | مستند الأوامر وشرح الغرض | docs/command_reference.md وباقي أدلة التشغيل | IMPLEMENTED |
-| Screenshots للتنفيذ والاختبار | evidence/screenshots/ | PENDING — صور أصلية مطلوبة |
+| Screenshots للتنفيذ والاختبار | `evidence/screenshots/` — 8 صور أساسية و3 تكميلية مع فهرس | PASS — committed PNG evidence |
 | تقرير مختصر بالمهام والنتائج | docs/final_engineering_report.md | IMPLEMENTED — تمت مراجعته لهذه النسخة |
 
 ## 6. التقييم والمناقشة
@@ -70,14 +70,16 @@
 
 - Local test suite: tests/run.sh، Exit Code 0 بتاريخ 2026-12-07.
 - Ubuntu VM acceptance: evidence/ubuntu-acceptance-20261207T204420Z.log، النتيجة ACCEPTANCE RESULT: PASS.
-- Commit المختبر: 5fd1ee711f786b480713fe2ae9e205b8f369e745.
-- Push CI: run 47919976448 — SUCCESS.
-- PR CI: run 47919989659 — SUCCESS.
-- GitHub Actions artifacts: Source ZIP وUbuntu acceptance evidence مرتبطان بتشغيل Push CI أعلاه.
+- Commit تنفيذ/أدلة اجتاز GitHub Actions: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
+- Push CI: run #44 (`47934625025`) — SUCCESS.
+- PR CI: run #45 (`47934634849`) — SUCCESS.
+- GitHub Actions artifacts: [Source ZIP](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16111621220) و[Ubuntu acceptance evidence](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47934625025/artifacts/16110712245).
 
 ## 8. الإغلاق النهائي
 
-المتطلبات التشغيلية الأساسية اجتازت الاختبارات في Ubuntu VM. ما زال التسليم الأكاديمي غير مغلق حتى:
-1. تنفيذ وتوثيق CH-01 وCH-03 عمليًا.
-2. حفظ Screenshots أصلية داخل evidence/screenshots/.
-3. مراجعة الأدلة النهائية والاستعداد للمناقشة الفردية.
+اكتملت المتطلبات التشغيلية الأساسية والتحديات العملية التي تحتاج Evidence، وأضيفت الصور الأصلية إلى المستودع:
+1. CH-01 — إنشاء موظف IT مؤقت، التحقق من وصوله للقسم الصحيح ومنع Finance، ثم حذف الحساب والـHome: PASS.
+2. CH-03 — العثور على الملف التجريبي في HR ونقله إلى IT والتحقق من المحتوى والوجهة: PASS.
+3. Screenshots — 8 صور أساسية و3 تكميلية داخل `evidence/screenshots/`: PASS.
+
+يتبقى على الفريق مسؤولياته الأكاديمية المعتادة: تأكيد أن عدد الأعضاء لا يتجاوز خمسة، ومراجعة كل طالب للأوامر والسكريبتات والاستعداد للمناقشة الفردية. هذه ليست عناصر تنفيذ أو Evidence ناقصة في المستودع.
