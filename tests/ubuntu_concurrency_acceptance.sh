@@ -61,7 +61,7 @@ env "${backup_env[@]}" bash "$PROJECT_ROOT/scripts/modules/04_backup.sh" verify 
 archive_count="$(find "$backup_root" -maxdepth 1 -type f -name 'technova_*.tar.gz' -print | wc -l)"
 [[ "$archive_count" -eq 1 ]] || die "عدد الأرشيفات المنشورة بعد السباق مش واحد."
 [[ -f "$backup_root/$archive_name.sha256" ]] || die "ملف Checksum النهائي غير موجود."
-temporary_count="$(find "$backup_root" -maxdepth 1 \( -name '.technova-backup.*' -o -name '.technova-checksum.*' \) -print | wc -l)"
+temporary_count="$(find "$backup_root" -mindepth 1 -maxdepth 1 -type d -name '.technova-tmp.*' -print | wc -l)"
 [[ "$temporary_count" -eq 0 ]] || die "فيه ملفات مؤقتة متروكة بعد سباق Backup."
 pass "concurrent Backup publication: exactly one archive won, checksum verified, no temporary files remained"
 rm -f -- "$backup_root/$archive_name" "$backup_root/$archive_name.sha256"
