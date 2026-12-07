@@ -89,3 +89,7 @@ sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
 ## حدود التحقق
 
 اختبارات Bash الآمنة لا تثبت نجاح العمليات الإدارية على Ubuntu. لازم اختبار القبول الفعلي يتم داخل Ubuntu 26.04.1 VM، وتتحفظ نتائجه الحقيقية داخل evidence/ قبل اعتماد التسليم.
+
+## التكامل المستمر
+
+ملف .github/workflows/ci.yml بيشغّل مراجعة Bash واختبارات الإعداد والبحث عند Push أو Pull Request.
