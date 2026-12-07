@@ -1,43 +1,47 @@
-# إدارة المستخدمين والمجموعات
+# إدارة المستخدمين والمجموعات — TechNova Solutions
 
-## التوزيع المعتمد
+## مجموعات الأقسام
 
-| الموظف | Username | Primary Group | القسم |
+| القسم | Linux Group | GID الظاهر في بيئة الاختبار |
+|---|---|---:|
+| IT | it | 1002 |
+| HR | hr | 1003 |
+| Finance | finance | 1004 |
+| Marketing | marketing | 1005 |
+
+## حسابات الموظفين
+
+| الموظف | القسم | Primary Group | Home Directory |
 |---|---|---|---|
-| حنين | `haneen` | `it` | IT |
-| أبرار | `abrar` | `it` | IT |
-| أمينة | `amina` | `hr` | HR |
-| إسراء | `esraa` | `hr` | HR |
-| آية | `aya` | `finance` | Finance |
-| أحمد | `ahmed` | `finance` | Finance |
-| أدهم | `adham` | `marketing` | Marketing |
-| يحيى | `yahya` | `marketing` | Marketing |
+| haneen | IT | it | /home/haneen |
+| abrar | IT | it | /home/abrar |
+| amina | HR | hr | /home/amina |
+| esraa | HR | hr | /home/esraa |
+| aya | Finance | finance | /home/aya |
+| ahmed | Finance | finance | /home/ahmed |
+| adham | Marketing | marketing | /home/adham |
+| yahya | Marketing | marketing | /home/yahya |
 
-## طريقة التنفيذ
+كل حساب له UID مستقل وShell محدد وHome Directory بصلاحية `0700` وملكية `username:department`.
 
-`01_users_groups.sh` بيقرأ القائمة من `config/company.conf`، وبيعمل Groups قبل Accounts. الحساب الجديد بيتعمل باستخدام `useradd` مع Home مستقل تحت `/home`، وShell `/bin/bash`، وPrimary Group للقسم. كلمة المرور بتتقفل في البداية باستخدام `passwd -l` لحد ما مسؤول النظام يعيّن كلمة مرور منفصلة للحساب باستخدام `passwd username`.
+## آلية الإنشاء
 
-## مبدأ Least Privilege
+الوحدة `scripts/modules/01_users_groups.sh` تنشئ مجموعات الأقسام ثم حسابات الموظفين، وتتحقق من Primary Group وHome Directory وShell والعضويات الفعلية.
 
-- كل حساب موظف مرتبط بمجموعة قسمه فقط.
-- مفيش منح تلقائي لصلاحيات `sudo` لموظفي IT أو أي قسم.
-- السكريبت بيرفض عضوية إضافية غير معتمدة بدل مسحها تلقائيًا أو تجاهلها.
-- Home Directory لازم يكون Directory عادي مش Symbolic Link، وملكيته `username:department` وصلاحيته `0700`.
+الحساب الموجود ببيانات متعارضة لا يتم تعديل Primary Group أو Shell الخاصة به تلقائيًا. والعضوية الإضافية غير المتوقعة تؤدي إلى توقف الوحدة برسالة خطأ محددة.
 
-## التعامل مع الحسابات الموجودة
+## أوامر الإدارة المستخدمة
 
-السكريبت لا يحذف حسابًا، ولا ينقل Home Directory. لو الحساب موجود وHome أو Primary Group أو Shell مختلفة عن المتفق عليه، بيوقف ويطلب مراجعة يدوية. السبب إن تعديل حساب موجود ممكن يأثر على بيانات أو صلاحيات سابقة.
+| الأمر | الوظيفة |
+|---|---|
+| `groupadd` | إنشاء مجموعة |
+| `useradd` | إنشاء حساب |
+| `id` | عرض UID وGID والمجموعات |
+| `getent passwd` | عرض سجل الحساب |
+| `getent group` | عرض سجل المجموعة |
+| `passwd -l` | قفل كلمة المرور |
+| `stat` | عرض ملكية وصلاحية Home |
 
-لو الحساب موجود بعضوية `sudo` أو `adm` أو أي مجموعة إضافية، السكريبت بيعرض المجموعة المتعارضة ويقف. مسؤول النظام لازم يراجع سبب العضوية ويقرر الإجراء بشكل منفصل. السكريبت مش بيزيل عضوية موجودة بنفسه.
+## نتيجة اختبار القبول
 
-## مراجعة النتيجة داخل Ubuntu
-
-```bash
-getent group it
-id haneen
-getent passwd haneen
-id -nG haneen
-stat -c '%U:%G %a %n' /home/haneen
-```
-
-النتيجة المستهدفة: `id -nG haneen` يعرض `it` فقط، والـHome مملوك لـ`haneen:it` بوضع `700`. لازم الأوامر دي تتنفذ داخل Ubuntu VM، مش على Fedora Host.
+أثبت اختبار Ubuntu وجود أربع مجموعات وثمانية حسابات، وتطابق Primary Group وHome Directory وShell لكل حساب، وعدم وجود عضويات إدارية غير معتمدة في حسابات الموظفين.

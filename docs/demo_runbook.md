@@ -1,131 +1,59 @@
-# سيناريو المناقشة العملي — TechNova Solutions
+# سجل العرض العملي — TechNova Solutions
 
-## قواعد قبل العرض
+## بيئة التنفيذ
 
-- العرض يتنفذ على Ubuntu Server 26.04.1 LTS AMD64 داخل VM، مش على Fedora Host.
-- خدي Snapshot قبل العرض، واتأكدي إن مفيش بيانات شخصية أو كلمات مرور ظاهرة.
-- كل أمر إداري بيبدأ بـ`sudo`، ويتنفذ من حساب مسؤول Ubuntu. الموظفين نفسهم مش أعضاء في `sudo`.
-- اشرحي الفرق بين النتيجة الفعلية والنتيجة المتوقعة، وما تعرضيش Screenshot تجريبي على إنه من الـVM.
+جهاز التطوير Fedora Workstation 44 — الاختبارات في بيئة Ubuntu 26.04.1 LTS VM
 
-## 1. إثبات بيئة التشغيل
+بيانات بيئة الاختبار
 
-```bash
-. /etc/os-release
-printf 'OS: %s (%s)\n' "$PRETTY_NAME" "$VERSION_ID"
-printf 'Architecture: '; uname -m
-printf 'Kernel: '; uname -r
-```
+| العنصر | القيمة |
+|---|---|
+| نظام التشغيل | Ubuntu 26.04.1 LTS |
+| Hostname | technova |
+| Architecture | x86_64 |
+| Kernel | 7.0.0-48-generic |
+| Company Root | `/srv/technova` |
 
-المتوقع Ubuntu 26.04.1 LTS و`x86_64`. ده بيثبت إننا مش بنعرض نتائج Fedora على إنها Ubuntu.
+## إدارة المستخدمين والمجموعات
 
-## 2. مراجعة المستخدمين والمجموعات
+تتكون بيئة الشركة من أربع مجموعات Linux وثمانية حسابات موظفين
 
-```bash
-for group in it hr finance marketing; do getent group "$group"; done
-for user in haneen abrar amina esraa aya ahmed adham yahya; do
-  id "$user"
-  getent passwd "$user"
-done
-```
+| القسم | المجموعة | الموظفون |
+|---|---|---|
+| IT | `it` | haneen وabrar |
+| HR | `hr` | amina وesraa |
+| Finance | `finance` | aya وahmed |
+| Marketing | `marketing` | adham وyahya |
 
-اشرح إن كل مستخدم ليه Primary Group للقسم، والـHome Directory مستقل، وكلمة المرور بتتحدد بمعرفة مسؤول النظام.
+كل حساب مرتبط بالمجموعة الأساسية لقسمه وله Home Directory مستقل بصلاحية `0700`.
 
-## 3. مراجعة الهيكل والملكية
+## هيكل الشركة والملكية
 
-```bash
-find /srv/technova -maxdepth 3 -type d -printf '%M %u:%g %p\n'
-find /srv/technova -maxdepth 3 -type f -printf '%M %u:%g %p\n'
-stat -c '%U:%G %a %n' /srv/technova /srv/technova/finance
-getfacl /srv/technova/finance
-```
+جذر الشركة `/srv/technova` ويضم مجلدات الأقسام الأربعة والبيانات التجريبية. ملكية مجلدات الأقسام `root:department` مع صلاحية `2770`، وملفات البيانات بصلاحية `0660`. وتظهر Default ACL ضمن بيانات القسم.
 
-المفروض جذر الشركة `root:root 711`، ومجلد Finance `root:finance 2770`. وضّحي SetGID والـDefault ACL.
+## نتائج اختبار الوصول
 
-## 4. اختبار السماح والمنع
+اختبارات القبول أثبتت وصول كل موظف إلى قسمه ورفض الوصول للأقسام الثلاثة الأخرى. كما أثبتت قراءة موظف Finance لتقرير الميزانية ورفض قراءة موظف Marketing للملف نفسه.
 
-```bash
-sudo runuser -u aya -- test -w /srv/technova/finance
-printf 'Finance write allowed: %s\n' "$?"
-sudo runuser -u adham -- test -x /srv/technova/finance
-printf 'Marketing access to Finance (non-zero is expected): %s\n' "$?"
-sudo runuser -u haneen -- test -x /srv/technova/hr
-printf 'IT access to HR (non-zero is expected): %s\n' "$?"
-```
+## البحث وإدارة الملفات
 
-اشرح إن Exit Code `0` معناه السماح، وExit Code غير صفر معناه الرفض المتوقع.
+تضمنت الوظائف المنفذة البحث عن أسماء الملفات وامتداداتها باستخدام `find` والبحث داخل النصوص باستخدام `grep`. وتضمنت حالة الملفات المفقودة مخرجات `MISSING`. كما نجحت عمليات Create وCopy وMove وRename وDelete داخل مساحة اختبار مؤقتة.
 
-## 5. عرض البحث وعمليات الملفات
+## Finance Backup وRestore
 
-```bash
-bash scripts/technova.sh search files it inventory
-bash scripts/technova.sh search files hr .csv
-bash scripts/technova.sh search text finance budget
-bash scripts/technova.sh files demo
-```
+تم إنشاء أرشيف Finance بصيغة `tar.gz` مع ملف SHA-256 منفصل. نجحت عملية Verify ثم Restore في مجلد مستقل، وأثبتت مقارنة `cmp` تطابق ملف الميزانية الأصلي والمستعاد.
 
-اشرحي إن `find` بيحدد الملفات بالاسم أو جزء من الاسم، و`grep --fixed-strings` بيدور على نص حرفي، وسيناريو الملفات بينفذ Create/Copy/Move/Rename/Delete داخل مساحة مؤقتة مستقلة.
+## مراقبة النظام
 
-## 6. Backup وRestore
+يعرض تقرير المراقبة Hostname وUptime وCPU utilization وLoad Average والذاكرة وSwap والجلسات التفاعلية والعمليات ومساحة الأقراص واستهلاك مجلدات الأقسام.
 
-```bash
-sudo bash scripts/technova.sh backup create finance
-sudo bash scripts/technova.sh backup list
-```
+## اختبارات الأعطال والتزامن
 
-خدي اسم الأرشيف الفعلي من الناتج، ثم استخدميه بدل `ARCHIVE_NAME`:
+- Fault Injection أثبت توقف Setup بعد فشل الوحدة الأولى وعدم تشغيل الوحدات التالية
+- Concurrency أثبت نشر نسخة Backup واحدة فقط عند تنفيذ عمليتين بالاسم نفسه
+- فحص Concurrency أثبت عدم بقاء مجلدات staging مؤقتة بعد اكتمال العملية
+- اختبارات إنشاء الملفات المتزامنة أثبتت اكتمال ملفات البيانات وصحة الملكية والصلاحيات
 
-```bash
-sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
-sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
-sudo find /var/tmp/technova-restore -maxdepth 5 -printf '%M %u:%g %p\n'
-```
+## نتيجة التشغيل النهائي
 
-بعد تحديد الملف المستعاد الفعلي، اعملي مقارنة:
-
-```bash
-sudo cmp /srv/technova/finance/reports/q4-budget.csv /var/tmp/technova-restore/RESTORE_DIRECTORY/finance/reports/q4-budget.csv
-printf 'cmp exit code: %s\n' "$?"
-```
-
-لازم نستخدم المسار الحقيقي اللي ظهر من Restore؛ `cmp` بيرجع صفر عند تطابق محتوى الملفين.
-
-## 7. مراقبة النظام
-
-```bash
-sudo bash scripts/technova.sh monitor
-```
-
-اشرحي Uptime وCPU sample وLoad Average والذاكرة والـDisk وجلسات المستخدمين المسجلين واستهلاك مجلدات الأقسام وأعلى العمليات. استخدام sudo مطلوب لقراءة استهلاك مجلدات الأقسام المحمية.
-
-## 8. الاختبارات وحفظ Evidence
-
-```bash
-bash tests/run.sh
-sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
-```
-
-احتفظي بسجل الاختبار الناتج في `evidence/`، وصوري شاشة إصدار Ubuntu، ونتائج الصلاحيات، والبحث، والنسخ والاستعادة، والمراقبة. راجعي الصور قبل رفعها لإخفاء أي معلومات حساسة.
-
-## 9. أسئلة مناقشة متوقعة
-
-- ليه استخدمنا Groups للأقسام بدل ما ندي صلاحيات لكل مستخدم بشكل منفصل؟ لتسهيل الإدارة وربط الوصول بالوحدة التنظيمية.
-- ليه مجلد القسم `2770`؟ SetGID بيثبت Group Ownership، و`770` بيعزل Other.
-- ليه Home Directory `0700`؟ عشان كل موظف يبقى له وصول خاص لبيانات Home بتاعته.
-- ليه الحسابات مقفولة في البداية؟ عشان مفيش Password افتراضي أو مشترك داخل الكود.
-- ليه Backup Root `0700`؟ لأن الأرشيفات ممكن تحتوي على بيانات مالية.
-- ليه SHA-256؟ عشان نتحقق إن الأرشيف ما اتغيرش مقارنة بالقيمة اللي اتسجلت وقت إنشائه؛ لكنه مش بديل عن حماية ملف الـChecksum نفسه.
-- ليه Restore في مسار منفصل؟ عشان اختبار الاستعادة ما يكتبش فوق بيانات الشركة الأصلية.
-- ليه بنرفض Symlinks داخل مصدر Backup؟ عشان نمنع أرشيف يضم مسارات أو عناصر غير متوقعة.
-- ليه مندمجناش الـPR في `main`؟ عشان مراجعة النسخة النهائية تسبق اعتمادها.
-
-كل نتيجة عملية في المناقشة لازم تكون من الـVM الفعلية، مش من النصوص الموجودة في الدليل.
-
-
-## عرض البحث الموسع وحزمة المصدر
-
-~~~bash
-bash scripts/technova.sh search extension it .csv
-bash scripts/technova.sh search missing hr records/missing.csv
-~~~
-
-من Fedora، بعد حفظ التغييرات في Commit، شغّلي bash scripts/package.sh لإنشاء Source ZIP. ما تعرضيش ZIP على إنه Evidence لتشغيل Ubuntu VM؛ ده أرشيف للكود والمستندات المتتبعة فقط.
+GitHub Actions Run #70 على Merge Commit اكتمل بنجاح في وظيفتي Bash وShellCheck وUbuntu Administrative Acceptance.

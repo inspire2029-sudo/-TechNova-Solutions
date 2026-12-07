@@ -2,21 +2,23 @@
 
 ## 1. الملخص التنفيذي
 
-تم بناء بيئة إدارة Linux لشركة افتراضية باسم TechNova Solutions على Ubuntu 26.04.1 LTS AMD64. يحقق التنفيذ فصل أربعة أقسام تنظيمية، وإدارة ثمانية حسابات موظفين، وبنية ملفات وصلاحيات قائمة على Least Privilege، إلى جانب البحث والنسخ الاحتياطي والاستعادة ومراقبة موارد النظام.
+تم بناء بيئة إدارة Linux لشركة افتراضية باسم TechNova Solutions. يغطي التنفيذ فصل أربعة أقسام تنظيمية وإدارة ثمانية حسابات موظفين وبنية ملفات وصلاحيات قائمة على Least Privilege، إلى جانب البحث والنسخ الاحتياطي والاستعادة ومراقبة موارد النظام.
 
-النسخة الحالية اجتازت الاختبارات الآمنة والوظيفية وShellCheck واختبار القبول الإداري داخل Ubuntu VM فعلية، كما نجحت وظيفتا GitHub Actions المرتبطتان بCommit الأدلة. اكتمل تنفيذ التحديين العمليين اليدويين والتقطت الصور الأصلية وأضيفت إلى المستودع؛ يظل الاستعداد للمناقشة الفردية مسؤولية كل عضو.
+**بيئة التطوير والاختبار**  
+جهاز التطوير Fedora Workstation 44 — الاختبارات في بيئة Ubuntu 26.04.1 LTS VM
 
 ## 2. البيئة والنطاق
 
-- OS: Ubuntu 26.04.1 LTS.
-- VM hostname: technova.
-- Architecture: AMD64 / x86_64.
-- Kernel عند اختبار القبول: 7.0.0-48-generic.
-- Hypervisor: KVM على جهاز تطوير Fedora.
-- Project branch: feat/technova-implementation.
-- Screenshot evidence commit: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
-
-جميع عمليات Setup والاختبارات الإدارية نُفذت داخل Ubuntu VM، وليس على Fedora Host.
+| العنصر | القيمة |
+|---|---|
+| OS | Ubuntu 26.04.1 LTS |
+| Hostname | technova |
+| Architecture | AMD64 / x86_64 |
+| Kernel وقت اختبار القبول | 7.0.0-48-generic |
+| Hypervisor | KVM |
+| Company Root | /srv/technova |
+| Backup Root | /var/backups/technova |
+| Restore Root | /var/tmp/technova-restore |
 
 ## 3. هيكل الشركة والحسابات
 
@@ -27,86 +29,82 @@
 | Finance | finance | aya, ahmed |
 | Marketing | marketing | adham, yahya |
 
-كل حساب مرتبط بمجموعة القسم كـPrimary Group وله Home مستقل وShell معتمد. الحسابات تبدأ بكلمة مرور مقفولة حتى يحدد مسؤول النظام كلمة مرور فردية عند الحاجة. لا يحصل الموظفون على صلاحيات sudo تلقائيًا.
+كل حساب مرتبط بالمجموعة الأساسية للقسم وله Home Directory مستقل. الحسابات تبدأ بكلمة مرور مقفولة، ولا يحصل الموظفون على عضوية إدارية تلقائية.
 
 ## 4. هيكل الملفات
 
-جذر الشركة هو /srv/technova، ويحتوي على مجلد مستقل لكل قسم وبيانات اصطناعية غير شخصية. تنشئ الوحدة الملفات الناقصة فقط، وتحافظ على الملفات الموجودة ولا تستبدل محتواها. عمليات الملفات الخمس متاحة في Workspace مؤقت خاص ويتم تنظيفه تلقائيًا.
+جذر الشركة `/srv/technova` ويحتوي على مجلد مستقل لكل قسم وبيانات اصطناعية. وحدة الملفات تنشئ العناصر الناقصة وتحافظ على محتوى الملفات الموجودة. وعمليات الملفات اليومية تتم داخل Workspace مؤقت مستقل.
 
 ## 5. نموذج الصلاحيات
 
-| العنصر | Owner:Group | Mode | الغرض |
+| العنصر | Owner:Group | Mode | الوظيفة |
 |---|---|---:|---|
-| Company Root | root:root | 0711 | traversal دون listing |
+| Company Root | root:root | 0711 | عبور إلى مسارات الأقسام |
 | Department directories | root:department | 2770 | عزل القسم وSetGID |
-| Department files | root:department | 0660 | قراءة/كتابة لأعضاء القسم |
-| Employee Home | username:department | 0700 | عزل Home |
+| Department files | root:department | 0660 | قراءة وكتابة لأعضاء القسم |
+| Employee Home | username:department | 0700 | عزل مجلد الموظف |
 | Backup root | root:root | 0700 | حماية الأرشيفات |
-| Backup/Checksum | root:root | 0600 | وصول إداري فقط |
+| Backup / Checksum | root:root | 0600 | وصول إداري |
 | Restore staging | root:root | 0700 | استعادة معزولة |
 
-Default ACL تضبط الوصول الموروث، واختبار القبول أنشأ ملفًا جديدًا تحت كل قسم وتحقق من Group وMode. كما اختبر منع الوصول بين الأقسام لكل موظف: ثمانية موظفين، وثلاثة أقسام غير مصرح بها لكل موظف.
+Default ACL تضبط الوصول الموروث. اختبار القبول أنشأ ملفات جديدة تحت الأقسام الأربعة وتحقق من Group وMode. كما اختبر منع الوصول بين الأقسام لكل موظف من الموظفين الثمانية.
 
 ## 6. البحث وإدارة البيانات
 
-توفر الواجهة الموحدة بحث الملفات باستخدام find حسب الاسم والامتداد، والبحث النصي باستخدام grep مع fixed strings. يوجد مسار Missing Path يعلن غياب الملف المتوقع ويرفض المسارات المطلقة وPath Traversal وSymlink paths.
+توفر الواجهة الموحدة بحث الملفات باستخدام find حسب الاسم والامتداد، والبحث النصي باستخدام grep مع fixed strings. وتوجد حالة Missing Path للتحقق من غياب ملف متوقع مع رفض المسارات غير الآمنة.
 
-وحدة عمليات الملفات تعرض Create وCopy وMove وRename وDelete داخل مجلد مؤقت بصلاحية مقيدة، وتتحقق من النسخ باستخدام cmp.
+وحدة عمليات الملفات تنفذ Create وCopy وMove وRename وDelete داخل مجلد مؤقت مع مقارنة النسخ باستخدام cmp.
 
 ## 7. النسخ الاحتياطي والاستعادة
 
-ينشئ النظام Finance Backup مضغوطًا بصيغة tar.gz، مع ACL وExtended Attributes وNumeric Ownership. يتم توليد SHA-256، والتحقق من الأرشيف قبل النشر، ومنع استبدال اسم موجود. يرفض Verify الأرشيف التالف والروابط الرمزية والصلبة والعناصر الخاصة. تتم الاستعادة في مجلد منفصل تحت /var/tmp/technova-restore، ثم قورنت بيانات الملف المستعاد بالأصل باستخدام cmp.
+ينشئ النظام Finance Backup مضغوطًا بصيغة tar.gz، مع ACL وExtended Attributes وNumeric Ownership. يتم توليد SHA-256 والتحقق من الأرشيف قبل نشره. ويرفض Verify الأرشيف التالف والروابط الرمزية والصلبة والعناصر الخاصة. وتتم الاستعادة في مجلد منفصل تحت `/var/tmp/technova-restore`، ثم تتم مقارنة الملف المستعاد بالأصل باستخدام cmp.
 
 ## 8. مراقبة النظام
 
-تقرير System Monitoring يعرض Hostname وUptime وCPU sample وLoad Average والذاكرة والقرص والجلسات التفاعلية عبر w وأعلى العمليات، إضافة إلى أحجام أقسام الشركة وتفصيل المجلدات باستخدام du وsort. قراءة استهلاك مجلدات الأقسام تتطلب root، أما العرض غير الإداري فيوضح هذا القيد بدل تجاوز الصلاحيات.
+يعرض تقرير System Monitoring اسم الجهاز ومدة التشغيل وCPU sample وLoad Average والذاكرة وSwap والجلسات التفاعلية وأعلى العمليات، إضافة إلى أحجام أقسام الشركة وتفصيل المجلدات باستخدام du وsort.
 
 ## 9. الاختبارات والنتائج
 
-### Safe local test suite
+### الاختبارات المحلية
 
-تم تشغيل bash tests/run.sh داخل Ubuntu VM بتاريخ 7 ديسمبر 2026، وكانت النتيجة Exit Code 0. شملت Bash syntax وConfiguration وSecurity وSearch وFile Operations وSystem Monitoring وCLI وZIP Packaging وShellCheck.
+نجح `bash tests/run.sh` بنتيجة Exit Code 0. وشملت الاختبارات Bash syntax وConfiguration وSecurity وSearch وFile Operations وMonitoring وCLI وZIP Packaging وShellCheck.
 
-### Ubuntu VM administrative acceptance
+### Ubuntu VM Administrative Acceptance
 
-تم تشغيل:
-sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
+النتيجة النهائية لسجل القبول:
 
-والنتيجة النهائية:
-ACCEPTANCE RESULT: PASS
+`ACCEPTANCE RESULT: PASS`
 
-سجل القبول:
-evidence/ubuntu-acceptance-20261207T204420Z.log
+اسم السجل:
 
-غطّى الاختبار Setup وإعادة تشغيله مع الحفاظ على Marker، هويات ومجموعات الموظفين الثمانية، العزل بين الأقسام، SetGID وDefault ACL، البحث وعمليات الملفات، Finance Backup/Verify/Restore/cmp، رفض الأرشيفات الخطرة، المراقبة، Fault Injection، والتزامن.
+`evidence/ubuntu-acceptance-20261207T204420Z.log`
+
+غطى الاختبار إعداد الحسابات والمجموعات والملفات والصلاحيات وSetGID وDefault ACL والبحث وعمليات الملفات وFinance Backup وVerify وRestore وcmp والمراقبة وFault Injection وConcurrency.
 
 ### GitHub Actions
 
-- Push run #66: [47938624021](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021) — SUCCESS.
-- PR run #67: [47938633826](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938633826) — SUCCESS.
-- كلاهما شمل Bash syntax/functional checks/ShellCheck وUbuntu 26.04 administrative acceptance.
-- Source ZIP وAcceptance Evidence تم رفعهما كـArtifacts.
+- [Run #70](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183) — SUCCESS
+- Bash syntax وFunctional checks وShellCheck — PASS
+- Ubuntu 26.04 administrative acceptance — PASS
+- Source ZIP وUbuntu Acceptance Evidence — تم رفعهما كـArtifacts
 
-## 10. الأتمتة والدرجة الإضافية
+## 10. الأتمتة
 
-الواجهة scripts/technova.sh توفر setup لتشغيل وحدات Users/Groups وDirectories/Files وPermissions بالترتيب، كما توفر أوامر مستقلة للبحث والملفات والنسخ الاحتياطي والمراقبة. هذا يحقق تنفيذًا آليًا واسعًا لمهام التكليف. يجب أثناء المناقشة عرض Setup وBackup وشرح ترتيب الوحدات وسبب إيقاف Setup عند الفشل. قرار منح الخمس درجات الإضافية يظل للمحاضر وفق العرض والشرح.
+الواجهة `scripts/technova.sh` توفر Setup لتشغيل وحدات Users/Groups وDirectories/Files وPermissions بالترتيب، كما توفر أوامر مستقلة للبحث والملفات والنسخ الاحتياطي والمراقبة. وتضم حزمة الاختبارات فحص Syntax والتحقق الوظيفي وShellCheck واختبار قبول إداري.
 
-## 11. المخاطر والحدود
+## 11. المخاطر والحدود التقنية
 
-- يوجد خطر TOCTOU نظري بين فحص مكونات المسار وتنفيذ التغيير؛ الحل الإنتاجي عالي الحساسية يحتاج واجهات file-descriptor-relative ومراجعة أمنية مستقلة.
-- حساب root يتجاوز قيود Linux بطبيعة النظام ويجب حمايته.
-- كلمات مرور الموظفين لا تُخزن في Git؛ تُحدد منفردة عند الحاجة.
-- الاختبارات الحالية لا تمثل اختبار اختراق مستقلًا ولا اعتمادًا للإنتاج.
+- يوجد خطر TOCTOU نظري بين فحص مكونات المسار وتنفيذ التغيير
+- حساب root يمتلك صلاحيات النظام الكاملة بطبيعة Linux
+- كلمات مرور الحسابات لا تُخزن ضمن ملفات المصدر
+- الاختبارات لا تمثل اختبار اختراق مستقلًا أو اعتمادًا أمنيًا للإنتاج
 
-## 12. مطابقة التسليم الأكاديمي
+## 12. التحديات العملية والأدلة
 
-تمت مراجعة ملف Linux – Course Project الأصلي، بما يشمل المتطلبات A–E والتحديات العملية وDeliverables ودرجات المشروع وسياسة استخدام AI.
+- Employee onboarding: إنشاء `it_newhire` وربطه بمجموعة IT والتحقق من سماح IT ورفض Finance ثم حذف الحساب ومجلده المنزلي
+- Department isolation: نجاح الوصول للقسم الصحيح ورفض الوصول للأقسام الأخرى
+- Misplaced-file recovery: العثور على ملف تجريبي في HR ونقله إلى IT والتحقق من المحتوى والوجهة
+- Finance Backup: إنشاء الأرشيف والتحقق من SHA-256 والاستعادة ومقارنة الملف الأصلي بالمستعاد
+- Monitoring: عرض استهلاك مجلدات الأقسام والعمليات الأعلى استهلاكًا
 
-اكتملت المتطلبات التشغيلية والتحديات العملية التي تحتاج Evidence:
-1. **CH-01 — Employee onboarding:** تم إنشاء `it_newhire`، والتحقق من هوية الحساب وصلاحيات IT ورفض Finance، ثم حذف الحساب ومجلده المنزلي. الدليل: `07-new-employee-onboarding.png` و`supplementary/07-employee-cleanup.png`.
-2. **CH-03 — Misplaced-file recovery:** تم العثور على الملف الاصطناعي في HR ونقله إلى مجلد IT الصحيح، مع التحقق من المحتوى والوجهة. الدليل: `08-misplaced-file-recovery.png`.
-3. **Screenshots:** تم التقاط 8 صور أساسية و3 صور تكميلية من جلسة Ubuntu VM وإضافتها إلى `evidence/screenshots/`، مع فهرس يصف كل صورة.
-
-قبل المناقشة، على الفريق تأكيد عدم تجاوز خمسة أعضاء، وعلى كل طالب مراجعة الأوامر والسكريبتات والاستعداد لتنفيذها وشرحها بصورة مستقلة. هذه مسؤوليات أكاديمية للفريق وليست عناصر تنفيذ أو صورًا ناقصة.
-
-لا تُعرض أي نتيجة متوقعة أو صورة تجريبية على أنها Evidence فعلية.
+تتضمن حزمة الأدلة 8 صور أساسية و3 صور تكميلية داخل `evidence/screenshots/`.

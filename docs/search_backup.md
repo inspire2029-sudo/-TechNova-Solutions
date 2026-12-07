@@ -1,48 +1,36 @@
-# البحث والنسخ الاحتياطي والاستعادة
+# البحث والنسخ الاحتياطي — TechNova Solutions
 
-## البحث
+## البحث عن الملفات
 
-واجهة البحث الموحدة بتقصر البحث على القسم المحدد:
+وحدة `05_search.sh` توفر أربعة أنماط للبحث
 
-```bash
-bash scripts/technova.sh search files it inventory
-bash scripts/technova.sh search files hr .csv
-bash scripts/technova.sh search text finance budget
-```
+| النمط | التنفيذ |
+|---|---|
+| files | البحث عن اسم الملف أو جزء منه باستخدام find |
+| extension | البحث حسب الامتداد باستخدام find |
+| text | البحث داخل المحتوى باستخدام grep وfixed strings |
+| missing | التحقق من غياب ملف متوقع داخل مسار نسبي |
 
-`find` بيبحث في أسماء الملفات، والبحث عن `.csv` مثال على البحث بالامتداد. `grep --recursive --fixed-strings` بيدور على نص حرفي داخل الملفات. عدم وجود نتيجة في بحث الاسم بيرجع Exit Code غير صفري.
+تتضمن معالجة المسارات رفض المسارات المطلقة ومكونات `..` و`.` والمسارات التي تمر عبر Symbolic Links.
 
-## إنشاء Backup
+## إنشاء Finance Backup
 
-```bash
-sudo bash scripts/technova.sh backup create finance
-sudo bash scripts/technova.sh backup create all
-sudo bash scripts/technova.sh backup list
-```
+وحدة `04_backup.sh` تنشئ أرشيفًا بصيغة `tar.gz`، وتحافظ على ACL وExtended Attributes وNumeric Ownership. ويُنشأ ملف SHA-256 مستقل لكل أرشيف.
 
-الأرشيف بصيغة `tar.gz`، وبيتم تضمين ACLs وExtended Attributes وNumeric Ownership. مجلد النسخ الاحتياطي `root:root` بوضع `0700`، والأرشيف والـChecksum `0600`.
+## التحقق من الأرشيف
 
-الإنشاء بيتم داخل Workspace مؤقت محمي. بعد اكتمال الضغط والـChecksum وفحص المحتوى، بيتنشر الأرشيف وملف الـChecksum بأسماء نهائية من غير استبدال ملف موجود. أي مجلد قسم فيه Symlink أو عنصر خاص بيرفض إنشاء النسخة.
+التحقق يشمل
 
-## Verify
+1. مقارنة SHA-256 الفعلي بالقيمة المسجلة
+2. مطابقة اسم الأرشيف الموجود في ملف Checksum
+3. فحص مسارات عناصر الأرشيف وارتباطها بالقسم المحدد
+4. رفض المسارات المطلقة أو غير الآمنة
+5. رفض Symbolic Links وHard Links والعناصر الخاصة
 
-```bash
-sudo bash scripts/technova.sh backup verify ARCHIVE_NAME
-```
+## الاستعادة
 
-التحقق بيشمل:
+تتم الاستعادة داخل مجلد مستقل تحت `/var/tmp/technova-restore`. وتُضبط ملكية الملفات المستعادة على root، مع صلاحية `0700` للمجلدات و`0600` للملفات.
 
-1. مطابقة اسم الأرشيف للنمط المعتمد.
-2. مقارنة SHA-256 الفعلي بالقيمة المخزنة، والتأكد إن ملف الـChecksum بيشير لنفس اسم الأرشيف.
-3. التأكد إن المسارات داخل الأرشيف تابعة للقسم الصحيح ومفيهاش مسارات مطلقة أو رجوع للخلف.
-4. قبول الملفات العادية والمجلدات فقط؛ Symbolic Links وHard Links والعناصر الخاصة مرفوضة.
+## إثبات سلامة الاستعادة
 
-## Restore
-
-```bash
-sudo bash scripts/technova.sh backup restore ARCHIVE_NAME
-```
-
-Restore بيعمل مجلد جديد تحت `/var/tmp/technova-restore`، ويمنع استبدال مجلد موجود. الاستعادة لا تستخدم مالكي النظام الأصليين، وبتقفل المجلدات على `0700` والملفات على `0600`. لو العملية فشلت، مجلد الاستعادة الجزئي بيتنضف.
-
-الهدف اختبار قابلية الاسترجاع، مش استبدال بيانات التشغيل. مسؤول النظام يراجع المحتويات قبل أي نقل لاحق.
+تمت مقارنة ملف `q4-budget.csv` الأصلي بالملف المستعاد باستخدام `cmp`، وظهرت النتيجة PASS مع تطابق المحتوى بايتًا ببايت.

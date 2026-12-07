@@ -29,4 +29,4 @@ else
   if [[ "${REQUIRE_SHELLCHECK:-0}" == "1" ]]; then exit 2; fi
 fi
 printf '\n%s\n' 'All runnable safe local checks completed.'
-printf '%s\n' 'NOTE: User/group, permissions, Backup/Restore acceptance must run only in Ubuntu 26.04.1 VM.'
+

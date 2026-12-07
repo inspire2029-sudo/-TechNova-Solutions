@@ -15,7 +15,7 @@ ensure_group() {
     [[ "${entry%%:*}" == "$group" ]] || die "تعارض في بيانات المجموعة: $group"
     local group_members="${entry##*:}"
     [[ -z "$group_members" ]] ||
-      die "المجموعة $group فيها أعضاء إضافيين غير معتمدين: $group_members. راجع العضويات يدويًا قبل المتابعة."
+      die "المجموعة $group تحتوي على أعضاء غير متوقعين: $group_members."
     log INFO "المجموعة موجودة بالفعل ومن غير أعضاء إضافيين: $group"
   else
     groupadd -- "$group"
@@ -45,9 +45,9 @@ ensure_user() {
     current_gid="$(id -gn "$username")"
     current_shell="$(cut -d: -f7 <<< "$entry")"
     [[ "$current_home" == "$expected_home" ]] || die "الحساب $username موجود لكن Home Directory مختلف ($current_home). مش هاننقل بياناته تلقائيًا."
-    [[ "$current_gid" == "$department" ]] || die "الحساب $username موجود بـPrimary Group مختلفة ($current_gid). راجع التعارض يدويًا بدل تغييرها آليًا."
-    [[ "$current_shell" == "$LOGIN_SHELL" ]] || die "الحساب $username موجود بـShell مختلفة ($current_shell). راجع التعارض يدويًا."
-    log INFO "اتراجعت بيانات الحساب الموجود من غير تغيير إعداداته: $username"
+    [[ "$current_gid" == "$department" ]] || die "المجموعة الأساسية للحساب $username غير مطابقة: $current_gid."
+    [[ "$current_shell" == "$LOGIN_SHELL" ]] || die "مسار Shell للحساب $username غير مطابق: $current_shell."
+    log INFO "تم التحقق من بيانات الحساب الموجود: $username"
   fi
 
   entry="$(getent passwd "$username")"
@@ -60,7 +60,7 @@ ensure_user() {
   read -r -a memberships <<< "$(id -nG "$username")"
   for current_group in "${memberships[@]}"; do
     [[ "$current_group" == "$department" ]] ||
-      die "الحساب $username عضو في مجموعة إضافية غير معتمدة ($current_group). مش هنشيلها أو نحتفظ بيها تلقائيًا؛ راجعها يدويًا، خصوصًا sudo/adm/wheel."
+      die "الحساب $username يحتوي على عضوية إضافية غير معتمدة: $current_group."
   done
 
   assert_no_symlink_components "$expected_home"
@@ -81,4 +81,4 @@ for department in "${DEPARTMENTS[@]}"; do
   read -r -a department_users <<< "${DEPARTMENT_USERS[$department]}"
   for username in "${department_users[@]}"; do ensure_user "$username" "$department"; done
 done
-log INFO "اكتملت مراجعة المستخدمين والمجموعات، من غير منح صلاحيات إدارية أو تعديل عضويات إضافية تلقائيًا."
+log INFO "اكتملت تهيئة المستخدمين والمجموعات."

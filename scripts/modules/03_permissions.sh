@@ -38,12 +38,12 @@ for department in "${DEPARTMENTS[@]}"; do
     setfacl -m 'u::rwx,g::rwx,o::---,m::rwx,d:u::rwx,d:g::rwx,d:o::---,d:m::rwx' -- "$directory"
     acl_output="$(getfacl --omit-header --absolute-names -- "$directory")"
     for expected_acl in user::rwx group::rwx other::--- default:user::rwx default:group::rwx default:other::--- default:mask::rwx; do
-      grep -Fqx -- "$expected_acl" <<< "$acl_output" || die "مراجعة ACL فشلت في $directory عند: $expected_acl"
+      grep -Fqx -- "$expected_acl" <<< "$acl_output" || die "ACL غير مطابقة في $directory عند: $expected_acl"
     done
   done < <(find "$department_path" -xdev -type d -print0)
 
   [[ "$(stat -c '%U:%G' "$department_path")" == "root:$department" ]] || die "فشل التحقق من Owner:Group للقسم $department."
   [[ "$(stat -c '%a' "$department_path")" == "2770" ]] || die "فشل التحقق من Mode للقسم $department."
-  log INFO "اتضبطت واتراجعت ملكية وصلاحيات وACL القسم: $department"
+  log INFO "تم تطبيق الصلاحيات وACL للقسم: $department"
 done
-log INFO "اكتمل تطبيق سياسة الصلاحيات بعد مراجعة Symlinks والعناصر الخاصة."
+log INFO "اكتمل تطبيق سياسة الصلاحيات."

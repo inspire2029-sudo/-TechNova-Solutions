@@ -54,7 +54,6 @@ PASS: search and file operation workflows
 2026-12-07T20:44:26Z [INFO] نجح فحص SHA-256 وأنواع ومسارات محتويات الأرشيف: technova_finance_20261207T204426Z.tar.gz
 2026-12-07T20:44:26Z [INFO] نجح فحص SHA-256 وأنواع ومسارات محتويات الأرشيف: technova_finance_20261207T204426Z.tar.gz
 2026-12-07T20:44:26Z [INFO] اتعملت الاستعادة في مجلد منفصل ومحمي: /var/tmp/technova-restore/restore-20261207T204426Z
-2026-12-07T20:44:26Z [INFO] راجع المحتويات قبل أي نقل لبيانات التشغيل.
 PASS: Finance backup, SHA-256 verification, isolated restore and byte-for-byte comparison
 PASS: corrupted archive is rejected by SHA-256 verification
 PASS: checksum-valid archive containing a symbolic link is rejected

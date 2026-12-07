@@ -77,7 +77,7 @@ extension="${extension#.}"
       --binary-files=without-match -- "$pattern" "$department_path"
     ;;
   missing)
-    [[ "$#" -eq 1 ]] || die "اكتب مسار الملف النسبي المطلوب التحقق من غيابه."
+    [[ "$#" -eq 1 ]] || die "مسار نسبي مطلوب للتحقق من غيابه."
     validate_relative_path "$1"
     if [[ -e "$resolved_path" || -L "$resolved_path" ]]; then
       log WARN "العنصر موجود بالفعل ومش مفقود: $resolved_path"

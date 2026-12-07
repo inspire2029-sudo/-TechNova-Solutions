@@ -175,7 +175,6 @@ restore_backup() {
   chown -R root:root -- "$destination"
   RESTORE_IN_PROGRESS=""
   log INFO "اتعملت الاستعادة في مجلد منفصل ومحمي: $destination"
-  log INFO "راجع المحتويات قبل أي نقل لبيانات التشغيل."
 }
 
 main() {

@@ -24,8 +24,8 @@ Usage:
   bash scripts/technova.sh monitor
   bash scripts/technova.sh test
 
-This interface is intended for Ubuntu Server 26.04.1 LTS (AMD64).
-Administrative operations must run only in a dedicated project VM.
+
+
 USAGE
 }
 

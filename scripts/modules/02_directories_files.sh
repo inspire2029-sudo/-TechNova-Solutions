@@ -39,7 +39,7 @@ write_demo_file() {
     group="$(stat -c '%G' -- "$destination")"
     mode="$(stat -c '%a' -- "$destination")"
     [[ "$owner" == "root" && "$group" == "$department" && "$mode" == "660" ]] ||
-      die "الملف الموجود $destination محتاج مراجعة ملكية/صلاحيات؛ مش هنغيره تلقائيًا."
+      die "ملكية أو صلاحيات الملف الموجود غير مطابقة للإعدادات: $destination."
     log INFO "الملف موجود وبياناته وملكيته وصلاحياته محفوظة: $destination"
   fi
 }

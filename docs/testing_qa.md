@@ -1,91 +1,53 @@
-# خطة وضمان الجودة والاختبارات — TechNova Solutions
+# الاختبارات وضمان الجودة — TechNova Solutions
 
-## 1. النسخة والبيئة المرجعية
+## بيئة الاختبار
 
-- آخر Commit تنفيذ/أدلة اجتاز CI: `fad3be96ab2e17a806e9aed6c667bb0636c17318`.
-- التاريخ: 7 ديسمبر 2026.
-- بيئة VM المحلية: Ubuntu 26.04.1 LTS، hostname technova، AMD64/x86_64، Kernel 7.0.0-48-generic.
-- CI يتضمن وظيفة قبول إدارية على Ubuntu 26.04، بالإضافة إلى اختبارات Bash والوظائف وShellCheck. إصدار الـVM المحلية موثق بصورة البيئة `evidence/screenshots/01-ubuntu-environment.png`.
-- Container acceptance وVM acceptance دليلان منفصلان؛ لا يتم استبدال أحدهما بالآخر.
+جهاز التطوير Fedora Workstation 44 — الاختبارات في بيئة Ubuntu 26.04.1 LTS VM
 
-## 2. النتائج الحالية
+## الاختبارات المحلية
 
-| Test Suite | Actual Result | الحالة | الدليل |
-|---|---|---|---|
-| Bash syntax validation | كل ملفات scripts وtests اجتازت bash -n | PASS | tests/run.sh وCI |
-| Configuration | 4 أقسام و8 حسابات فريدة | PASS | tests/test_config.sh |
-| Security configuration | رفض / وPath Traversal وSymlink والتداخل | PASS | tests/test_security.sh |
-| Search | اسم/امتداد/نص/Missing Path ورفض المسارات غير الآمنة | PASS | tests/test_search.sh وUbuntu Acceptance |
-| File operations | Create/Copy/Move/Rename/Delete وتنظيف Workspace | PASS | tests/test_file_operations.sh وVM |
-| System monitoring | Metrics والجلسات والقرص واستهلاك مجلدات الأقسام والعمليات | PASS | tests/test_monitor.sh وVM |
-| Unified CLI | help smoke test | PASS | tests/test_cli.sh |
-| ZIP packaging | Integrity والملفات المطلوبة والاستثناءات وعدم overwrite | PASS | tests/test_package.sh |
-| ShellCheck | --severity=warning بدون warnings أو errors | PASS | tests/run.sh وCI |
-| Ubuntu administrative acceptance | إعداد المستخدمين والمجموعات والملفات والصلاحيات وBackup/Restore وNegative tests | PASS — VM | evidence/ubuntu-acceptance-20261207T204420Z.log |
-| Fault Injection | Exit Code 42 وإيقاف Setup قبل الوحدة التالية | PASS — VM Acceptance | Acceptance log |
-| Backup concurrency | أرشيف واحد منشور وChecksum صحيح ولا ملفات مؤقتة | PASS — VM Acceptance | Acceptance log |
-| File creation concurrency | 8 ملفات كاملة بملكية وصلاحيات متوقعة | PASS — VM Acceptance | Acceptance log |
+نجحت حزمة `tests/run.sh` بنتيجة Exit Code 0، وشملت
 
-## 3. إعادة الاختبارات محليًا
+1. Bash Syntax
+2. Configuration
+3. Security
+4. Search
+5. File Operations
+6. System Monitoring
+7. CLI
+8. ZIP Packaging
+9. ShellCheck
 
-من جذر المستودع داخل Ubuntu VM أو بيئة تطوير للاختبارات الآمنة:
+## Ubuntu Administrative Acceptance
 
-~~~bash
-bash tests/run.sh
-~~~
+تم تنفيذ اختبار القبول الإداري على Ubuntu 26.04.1 LTS VM. وظهرت النتيجة النهائية
 
-النتيجة المسجلة بتاريخ 7 ديسمبر 2026: Exit Code 0، وشملت ZIP Packaging وShellCheck.
+`ACCEPTANCE RESULT: PASS`
 
-## 4. اختبار القبول الإداري
+شمل الاختبار إعداد الحسابات والمجموعات، والتحقق من Home Directory، وعزل الأقسام، وSetGID وDefault ACL، والبحث وعمليات الملفات، وFinance Backup وSHA-256 وVerify وRestore وcmp، ومراقبة النظام، وFault Injection، وConcurrency.
 
-يُشغّل داخل Ubuntu VM مخصصة قابلة للاسترجاع فقط:
+## العروض العملية
 
-~~~bash
-sudo env TECHNOVA_ALLOW_SYSTEM_TESTS=YES bash tests/ubuntu_acceptance.sh
-~~~
-
-النتيجة الفعلية في VM بتاريخ 7 ديسمبر 2026:
-
-~~~text
-ACCEPTANCE RESULT: PASS
-Evidence: evidence/ubuntu-acceptance-20261207T204420Z.log
-~~~
-
-الاختبار فحص المستخدمين الثمانية ومجموعاتهم وHome وShell، عزل الأقسام، SetGID وDefault ACL، البحث، عمليات الملفات، Finance Backup/Verify/Restore/byte comparison، رفض الأرشيفات الخطرة، Monitoring، Fault Injection، وعمليات التزامن.
-
-## 5. GitHub Actions
-
-Push run #66:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021
-
-PR run #67:
-https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938633826
-
-النتيجة في التشغيلين: الوظيفتان التاليتان انتهتا SUCCESS:
-- Bash syntax, functional checks and ShellCheck.
-- Ubuntu 26.04 administrative acceptance.
-
-Artifacts:
-- Source ZIP: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16113001766
-- Ubuntu Acceptance Evidence: https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47938624021/artifacts/16112227864
-
-تنتهي صلاحية Artifacts في 6 يناير 2027 حسب إعداد الاحتفاظ لمدة 30 يومًا.
-
-## 6. العروض العملية والمسؤوليات الأكاديمية غير الآلية
-
-| ID | العمل | الحالة |
+| ID | السيناريو | النتيجة |
 |---|---|---|
-| MAN-01 | إضافة موظف IT مؤقت، والتحقق من IT access وFinance denial ثم حذف الحساب والـHome | PASS — screenshots 07 + supplementary cleanup |
-| MAN-02 | العثور على الملف التجريبي ونقله إلى قسم IT والتحقق من المحتوى والوجهة | PASS — screenshot 08 |
-| EVD-01 | التقاط وفهرسة ورفع صور Ubuntu VM الأصلية | PASS — 8 primary + 3 supplementary PNGs |
-| DEF-01 | تدريب كل عضو على تنفيذ الأوامر وشرح وتعديل السكريبتات | مسؤولية فريق المشروع |
+| MAN-01 | إضافة موظف IT مؤقت والتحقق من IT access وFinance denial ثم حذف الحساب والـHome | PASS |
+| MAN-02 | العثور على ملف تجريبي ونقله من HR إلى IT والتحقق من المحتوى والوجهة | PASS |
+| EVD-01 | التقاط وفهرسة صور Ubuntu VM | 8 أساسية و3 تكميلية |
 
-الصور الفعلية موجودة في `evidence/screenshots/`: 8 صور أساسية و3 صور تكميلية ملتقطة من نافذة Ubuntu VM، بما فيها دليل بيئة التشغيل، وOnboarding/cleanup، واستعادة الملف التجريبي. فهرسها: `evidence/screenshots/README.md`.
+## GitHub Actions
 
-## 7. سياسة إعلان PASS
+تشغيل GitHub Actions رقم 70 على Merge Commit اكتمل بنجاح
 
-- وجود كود أو Runbook لا يثبت تنفيذ التحدي العملي.
-- يجب أن يكون لكل PASS سجل أو مخرجات يمكن الرجوع إليها.
-- الاختبارات الإدارية لا تُنفذ على Fedora Host.
-- لا تُعرض نتائج متوقعة على أنها نتائج تشغيل.
-- لا تُرفق كلمات مرور أو Tokens أو بيانات شخصية في Logs أو Screenshots.
+| الوظيفة | النتيجة |
+|---|---|
+| Bash syntax وFunctional checks وShellCheck | PASS |
+| Ubuntu 26.04 administrative acceptance | PASS |
+| Build project ZIP | PASS |
+| Upload source archive | PASS |
+| Upload Ubuntu acceptance evidence | PASS |
+
+روابط التشغيل والنتائج
+
+- [GitHub Actions Run #70](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183)
+- [Source ZIP Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16112208971)
+- [Ubuntu Acceptance Evidence Artifact](https://github.com/inspire2029-sudo/-TechNova-Solutions/actions/runs/47939198183/artifacts/16113876719)

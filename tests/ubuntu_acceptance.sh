@@ -6,7 +6,7 @@ source "$PROJECT_ROOT/scripts/lib/common.sh"
 load_config
 require_root
 require_ubuntu_target
-[[ "${TECHNOVA_ALLOW_SYSTEM_TESTS:-}" == "YES" ]] || die "الاختبار ده بيغيّر النظام. استخدمه فقط داخل VM تجريبية قابلة للاسترجاع وبعد ضبط TECHNOVA_ALLOW_SYSTEM_TESTS=YES."
+[[ "${TECHNOVA_ALLOW_SYSTEM_TESTS:-}" == "YES" ]] || die "اختبار القبول الإداري غير مفعّل."
 for cmd in runuser stat getent id find tail cmp rm ln cp sha256sum tar sleep cut getfacl chown chmod dirname grep groupadd groupdel useradd userdel usermod gpasswd; do require_command "$cmd"; done
 
 mkdir -p "$PROJECT_ROOT/evidence"
